@@ -1,0 +1,43 @@
+{
+  "common": {
+    "loading": "Loading...",
+    "error": "An error occurred",
+    "save": "Save",
+    "cancel": "Cancel",
+    "delete": "Delete",
+    "confirm": "Confirm",
+    "close": "Close",
+    "copy": "Copy",
+    "copied": "Copied",
+    "search": "Search",
+    "noData": "No data"
+  },
+  "nav": {
+    "dashboard": "Dashboard",
+    "accounts": "Account Management",
+    "analytics": "Usage Statistics",
+    "settings": "Settings",
+    "profile": "User Profile",
+    "guest": "Guest",
+    "notLoggedIn": "Not logged in"
+  },
+  "auth": {
+    "title": "Welcome Back",
+    "subtitle": "Sign in to your account",
+    "username": "Username",
+    "password": "Password",
+    "login": "Sign In",
+    "loggingIn": "Signing in...",
+    "loginSuccess": "Login successful",
+    "loginFailed": "Login failed",
+    "missingToken": "Missing access token",
+    "termsOfService": "Terms of Service",
+    "privacyPolicy": "Privacy Policy",
+    "agreement": "By signing in, you agree to our"
+  },
+  "metadata": {
+    "title": "AntiHub",
+    "description": "AI Account Management System"
+  }
+}
+

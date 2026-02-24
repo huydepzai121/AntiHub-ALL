@@ -1,0 +1,43 @@
+{
+  "common": {
+    "loading": "Đang tải...",
+    "error": "Đã xảy ra lỗi",
+    "save": "Lưu",
+    "cancel": "Hủy",
+    "delete": "Xóa",
+    "confirm": "Xác nhận",
+    "close": "Đóng",
+    "copy": "Sao chép",
+    "copied": "Đã sao chép",
+    "search": "Tìm kiếm",
+    "noData": "Không có dữ liệu"
+  },
+  "nav": {
+    "dashboard": "Bảng điều khiển",
+    "accounts": "Quản lý tài khoản",
+    "analytics": "Thống kê sử dụng",
+    "settings": "Cài đặt",
+    "profile": "Thông tin người dùng",
+    "guest": "Khách",
+    "notLoggedIn": "Chưa đăng nhập"
+  },
+  "auth": {
+    "title": "Chào mừng trở lại",
+    "subtitle": "Đăng nhập vào tài khoản của bạn",
+    "username": "Tên đăng nhập",
+    "password": "Mật khẩu",
+    "login": "Đăng nhập",
+    "loggingIn": "Đang đăng nhập...",
+    "loginSuccess": "Đăng nhập thành công",
+    "loginFailed": "Đăng nhập thất bại",
+    "missingToken": "Thiếu mã truy cập",
+    "termsOfService": "Điều khoản dịch vụ",
+    "privacyPolicy": "Chính sách bảo mật",
+    "agreement": "Bằng việc đăng nhập, bạn đồng ý với"
+  },
+  "metadata": {
+    "title": "AntiHub",
+    "description": "Hệ thống quản lý tài khoản AI"
+  }
+}
+
