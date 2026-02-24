@@ -25,6 +25,7 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select"
+import { useTranslations, useLocale } from "next-intl"
 
 const chartConfig = {
   antigravity: {
@@ -44,6 +45,8 @@ interface TrendDataPoint {
 }
 
 export function QuotaTrendChart() {
+  const t = useTranslations('charts');
+  const locale = useLocale();
   const [timeRange, setTimeRange] = React.useState("24")
   const [data, setData] = React.useState<TrendDataPoint[]>([])
   const [isLoading, setIsLoading] = React.useState(true)
@@ -130,7 +133,7 @@ export function QuotaTrendChart() {
 
         setData(chartData)
       } catch (err) {
-        setError(err instanceof Error ? err.message : '加载趋势数据失败')
+        setError(err instanceof Error ? err.message : t('loadTrendFailed'))
       } finally {
         setIsLoading(false)
       }
@@ -157,8 +160,8 @@ export function QuotaTrendChart() {
     return (
       <Card className="@container/card">
         <CardHeader>
-          <CardTitle>Tokens 趋势</CardTitle>
-          <CardDescription>本系统 usage_logs 统计</CardDescription>
+          <CardTitle>{t('tokensTrend')}</CardTitle>
+          <CardDescription>{t('usageLogsStats')}</CardDescription>
         </CardHeader>
         <CardContent className="flex items-center justify-center h-[250px]">
           <div className="text-red-500 text-sm">{error}</div>
@@ -170,25 +173,25 @@ export function QuotaTrendChart() {
   return (
     <Card className="@container/card">
       <CardHeader>
-        <CardTitle>Tokens 趋势</CardTitle>
+        <CardTitle>{t('tokensTrend')}</CardTitle>
         <CardAction>
           <Select value={timeRange} onValueChange={setTimeRange}>
             <SelectTrigger
               className="w-40"
               size="sm"
-              aria-label="选择时间范围"
+              aria-label={t('selectTimeRange')}
             >
-              <SelectValue placeholder="过去24小时" />
+              <SelectValue placeholder={t('last24Hours')} />
             </SelectTrigger>
             <SelectContent className="rounded-xl">
               <SelectItem value="24" className="rounded-lg">
-                过去24小时
+                {t('last24Hours')}
               </SelectItem>
               <SelectItem value="48" className="rounded-lg">
-                过去48小时
+                {t('last48Hours')}
               </SelectItem>
               <SelectItem value="168" className="rounded-lg">
-                过去7天
+                {t('last7DaysRange')}
               </SelectItem>
             </SelectContent>
           </Select>
@@ -237,7 +240,7 @@ export function QuotaTrendChart() {
                 // 解析 hourKey: "YYYY-MM-DD-HH"
                 const [year, month, day, hour] = value.split('-')
                 const date = new Date(Date.UTC(parseInt(year), parseInt(month) - 1, parseInt(day), parseInt(hour)))
-                return date.toLocaleString("zh-CN", {
+                return date.toLocaleString(locale, {
                   month: "short",
                   day: "numeric",
                   hour: "2-digit",
@@ -258,11 +261,11 @@ export function QuotaTrendChart() {
                     // 解析 hourKey: "YYYY-MM-DD-HH"
                     const [year, month, day, hour] = value.split('-')
                     const date = new Date(Date.UTC(parseInt(year), parseInt(month) - 1, parseInt(day), parseInt(hour)))
-                    return date.toLocaleString("zh-CN", {
+                    return date.toLocaleString(locale, {
                       month: "short",
                       day: "numeric",
                       hour: "2-digit",
-                    }) + '点'
+                    })
                   }}
                   indicator="dot"
                 />
