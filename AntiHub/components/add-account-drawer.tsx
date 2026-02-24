@@ -43,6 +43,7 @@ import { Gemini, OpenAI, Qwen } from '@lobehub/icons';
 import { Badge } from '@/components/ui/badge';
 import { cn } from '@/lib/utils';
 import Toaster, { ToasterRef, showToast } from '@/components/ui/toast';
+import { useTranslations } from 'next-intl';
 
 interface AddAccountDrawerProps {
   open: boolean;
@@ -100,6 +101,8 @@ const getAntiHookAssetName = (os: AntiHookOS, arch: AntiHookArch) => {
 };
 
 export function AddAccountDrawer({ open, onOpenChange, onSuccess }: AddAccountDrawerProps) {
+  const t = useTranslations('addAccount');
+  const tc = useTranslations('common');
   const toasterRef = useRef<ToasterRef>(null);
   const timerRef = useRef<NodeJS.Timeout | null>(null);
   const pollTimerRef = useRef<NodeJS.Timeout | null>(null);
@@ -246,8 +249,8 @@ export function AddAccountDrawer({ open, onOpenChange, onSuccess }: AddAccountDr
     if (step === 'platform') {
       if (!platform) {
         toasterRef.current?.show({
-          title: '选择平台',
-          message: '请选择一个平台',
+          title: t('selectPlatform'),
+          message: t('selectPlatformMsg'),
           variant: 'warning',
           position: 'top-right',
         });
@@ -265,8 +268,8 @@ export function AddAccountDrawer({ open, onOpenChange, onSuccess }: AddAccountDr
     } else if (step === 'kiro_provider') {
       if (!kiroProvider) {
         toasterRef.current?.show({
-          title: '选择渠道',
-          message: '请选择 Kiro 授权渠道',
+          title: t('selectChannel'),
+          message: t('selectKiroChannel'),
           variant: 'warning',
           position: 'top-right',
         });
@@ -328,8 +331,8 @@ export function AddAccountDrawer({ open, onOpenChange, onSuccess }: AddAccountDr
       if (platform === 'kiro') {
         if (kiroProvider === 'social' && !kiroLoginMethod) {
           toasterRef.current?.show({
-            title: '选择方式',
-            message: '请选择添加方式',
+            title: t('selectMethod'),
+            message: t('selectAddMethod'),
             variant: 'warning',
             position: 'top-right',
           });
@@ -338,8 +341,8 @@ export function AddAccountDrawer({ open, onOpenChange, onSuccess }: AddAccountDr
 
         if (kiroProvider === 'aws_idc' && !kiroAwsIdcMethod) {
           toasterRef.current?.show({
-            title: '选择方式',
-            message: '请选择导入方式',
+            title: t('selectMethod'),
+            message: t('selectImportMethod'),
             variant: 'warning',
             position: 'top-right',
           });
@@ -348,8 +351,8 @@ export function AddAccountDrawer({ open, onOpenChange, onSuccess }: AddAccountDr
 
         if (kiroProvider === 'enterprise' && !kiroEnterpriseMethod) {
           toasterRef.current?.show({
-            title: '选择方式',
-            message: '请选择导入方式',
+            title: t('selectMethod'),
+            message: t('selectImportMethod'),
             variant: 'warning',
             position: 'top-right',
           });
@@ -367,8 +370,8 @@ export function AddAccountDrawer({ open, onOpenChange, onSuccess }: AddAccountDr
       if (platform === 'qwen') {
         if (!qwenLoginMethod) {
           toasterRef.current?.show({
-            title: '选择方式',
-            message: '请选择添加方式',
+            title: t('selectMethod'),
+            message: t('selectAddMethod'),
             variant: 'warning',
             position: 'top-right',
           });
@@ -386,8 +389,8 @@ export function AddAccountDrawer({ open, onOpenChange, onSuccess }: AddAccountDr
       if (platform === 'codex') {
         if (!codexLoginMethod) {
           toasterRef.current?.show({
-            title: '选择方式',
-            message: '请选择添加方式',
+            title: t('selectMethod'),
+            message: t('selectAddMethod'),
             variant: 'warning',
             position: 'top-right',
           });
@@ -404,8 +407,8 @@ export function AddAccountDrawer({ open, onOpenChange, onSuccess }: AddAccountDr
       if (platform === 'gemini') {
         if (!geminiCliLoginMethod) {
           toasterRef.current?.show({
-            title: '选择方式',
-            message: '请选择添加方式',
+            title: t('selectMethod'),
+            message: t('selectAddMethod'),
             variant: 'warning',
             position: 'top-right',
           });
@@ -421,8 +424,8 @@ export function AddAccountDrawer({ open, onOpenChange, onSuccess }: AddAccountDr
 
       if (!loginMethod) {
         toasterRef.current?.show({
-          title: '选择登录方式',
-          message: '请选择一种登录方式',
+          title: t('selectLoginMethod'),
+          message: t('selectLoginMethodMsg'),
           variant: 'warning',
           position: 'top-right',
         });
@@ -444,8 +447,8 @@ export function AddAccountDrawer({ open, onOpenChange, onSuccess }: AddAccountDr
         setStep('authorize');
       } catch (err) {
         toasterRef.current?.show({
-          title: '获取失败',
-          message: err instanceof Error ? err.message : '获取授权链接失败',
+          title: t('fetchFailed'),
+          message: err instanceof Error ? err.message : t('fetchAuthUrlFailed'),
           variant: 'error',
           position: 'top-right',
         });
@@ -546,9 +549,9 @@ export function AddAccountDrawer({ open, onOpenChange, onSuccess }: AddAccountDr
     try {
       await getKiroAccountBalance(accountId, { refresh: true });
     } catch (err) {
-      const message = err instanceof Error ? err.message : '刷新账号信息失败（账号已添加）';
+      const message = err instanceof Error ? err.message : t('syncAccountInfoFailed');
       toasterRef.current?.show({
-        title: '同步账号信息失败',
+        title: t('syncFailed'),
         message,
         variant: 'warning',
         position: 'top-right',
@@ -576,8 +579,8 @@ export function AddAccountDrawer({ open, onOpenChange, onSuccess }: AddAccountDr
         }
         setIsWaitingAuth(false);
         toasterRef.current?.show({
-          title: '授权超时',
-          message: '授权时间已过期，请重新开始',
+          title: t('authTimeout'),
+          message: t('authTimeoutMsg'),
           variant: 'warning',
           position: 'top-right',
         });
@@ -618,8 +621,8 @@ export function AddAccountDrawer({ open, onOpenChange, onSuccess }: AddAccountDr
         if (result.status === 'completed') {
           setKiroAwsIdcResult(result.data ?? null);
           toasterRef.current?.show({
-            title: '授权成功',
-            message: '已完成授权，请点击“完成”结束流程',
+            title: t('authSuccess'),
+            message: t('authSuccessFinish'),
             variant: 'success',
             position: 'top-right',
           });
@@ -628,8 +631,8 @@ export function AddAccountDrawer({ open, onOpenChange, onSuccess }: AddAccountDr
 
         if (result.status === 'expired') {
           toasterRef.current?.show({
-            title: '授权已过期',
-            message: result.message || '请返回重新开始',
+            title: t('authExpired'),
+            message: result.message || t('pleaseRestart'),
             variant: 'warning',
             position: 'top-right',
           });
@@ -637,8 +640,8 @@ export function AddAccountDrawer({ open, onOpenChange, onSuccess }: AddAccountDr
         }
 
         toasterRef.current?.show({
-          title: '授权失败',
-          message: result.message || (result as any).error || '授权失败，请重试',
+          title: t('authFailed'),
+          message: result.message || (result as any).error || t('authFailedRetry'),
           variant: 'error',
           position: 'top-right',
         });
@@ -678,8 +681,8 @@ export function AddAccountDrawer({ open, onOpenChange, onSuccess }: AddAccountDr
           }
 
           toasterRef.current?.show({
-            title: '授权成功',
-            message: 'Kiro 账号已成功添加',
+            title: t('authSuccess'),
+            message: t('kiroAccountAdded'),
             variant: 'success',
             position: 'top-right',
           });
@@ -693,8 +696,8 @@ export function AddAccountDrawer({ open, onOpenChange, onSuccess }: AddAccountDr
 
         if (result.status === 'expired') {
           toasterRef.current?.show({
-            title: '授权已过期',
-            message: result.message || '请返回重新开始',
+            title: t('authExpired'),
+            message: result.message || t('pleaseRestart'),
             variant: 'warning',
             position: 'top-right',
           });
@@ -702,11 +705,11 @@ export function AddAccountDrawer({ open, onOpenChange, onSuccess }: AddAccountDr
         }
 
         toasterRef.current?.show({
-          title: '授权失败',
+          title: t('authFailed'),
           message:
             result.message ||
             (result as any).error ||
-            '授权失败，请重试',
+            t('authFailedRetry'),
           variant: 'error',
           position: 'top-right',
         });
@@ -722,10 +725,10 @@ export function AddAccountDrawer({ open, onOpenChange, onSuccess }: AddAccountDr
 
         setIsWaitingAuth(false);
 
-        const message = error instanceof Error ? error.message : '轮询授权状态失败';
+        const message = error instanceof Error ? error.message : t('pollAuthFailed');
         const isExpired = /过期|expired|state/i.test(message);
         toasterRef.current?.show({
-          title: isExpired ? '授权已过期' : '授权失败',
+          title: isExpired ? t('authExpired') : t('authFailed'),
           message,
           variant: isExpired ? 'warning' : 'error',
           position: 'top-right',
@@ -755,8 +758,8 @@ export function AddAccountDrawer({ open, onOpenChange, onSuccess }: AddAccountDr
           }
 
           toasterRef.current?.show({
-            title: '授权成功',
-            message: 'Qwen 账号已成功添加',
+            title: t('authSuccess'),
+            message: t('qwenAccountAdded'),
             variant: 'success',
             position: 'top-right',
           });
@@ -775,8 +778,8 @@ export function AddAccountDrawer({ open, onOpenChange, onSuccess }: AddAccountDr
           }
           setIsWaitingAuth(false);
           toasterRef.current?.show({
-            title: '授权失败',
-            message: result.message || (result as any).error || '授权失败，请重试',
+            title: t('authFailed'),
+            message: result.message || (result as any).error || t('authFailedRetry'),
             variant: 'error',
             position: 'top-right',
           });
@@ -790,8 +793,8 @@ export function AddAccountDrawer({ open, onOpenChange, onSuccess }: AddAccountDr
           }
           setIsWaitingAuth(false);
           toasterRef.current?.show({
-            title: '授权已过期',
-            message: '请返回重新开始',
+            title: t('authExpired'),
+            message: t('pleaseRestart'),
             variant: 'warning',
             position: 'top-right',
           });
@@ -812,8 +815,8 @@ export function AddAccountDrawer({ open, onOpenChange, onSuccess }: AddAccountDr
   const handleSubmitCallback = async () => {
     if (!callbackUrl.trim()) {
       toasterRef.current?.show({
-        title: '输入错误',
-        message: '请输入回调地址',
+        title: t('inputError'),
+        message: t('enterCallbackUrl'),
         variant: 'warning',
         position: 'top-right',
       });
@@ -823,8 +826,8 @@ export function AddAccountDrawer({ open, onOpenChange, onSuccess }: AddAccountDr
     try {
       await submitOAuthCallback(callbackUrl);
       toasterRef.current?.show({
-        title: '添加成功',
-        message: '账号已成功添加',
+        title: t('addSuccess'),
+        message: t('accountAdded'),
         variant: 'success',
         position: 'top-right',
       });
@@ -836,8 +839,8 @@ export function AddAccountDrawer({ open, onOpenChange, onSuccess }: AddAccountDr
       onSuccess?.();
     } catch (err) {
       toasterRef.current?.show({
-        title: '提交失败',
-        message: err instanceof Error ? err.message : '提交回调失败',
+        title: t('submitFailed'),
+        message: err instanceof Error ? err.message : t('submitCallbackFailed'),
         variant: 'error',
         position: 'top-right',
       });
@@ -849,8 +852,8 @@ export function AddAccountDrawer({ open, onOpenChange, onSuccess }: AddAccountDr
     const refreshToken = antigravityImportRefreshToken.trim();
     if (!refreshToken) {
       toasterRef.current?.show({
-        title: '输入错误',
-        message: '请粘贴 refresh_token',
+        title: t('inputError'),
+        message: t('pasteRefreshToken'),
         variant: 'warning',
         position: 'top-right',
       });
@@ -860,8 +863,8 @@ export function AddAccountDrawer({ open, onOpenChange, onSuccess }: AddAccountDr
     try {
       await importAccountByRefreshToken(refreshToken, 0);
       toasterRef.current?.show({
-        title: '导入成功',
-        message: '账号已成功添加',
+        title: t('importSuccess'),
+        message: t('accountAdded'),
         variant: 'success',
         position: 'top-right',
       });
@@ -872,8 +875,8 @@ export function AddAccountDrawer({ open, onOpenChange, onSuccess }: AddAccountDr
       onSuccess?.();
     } catch (err) {
       toasterRef.current?.show({
-        title: '导入失败',
-        message: err instanceof Error ? err.message : '导入账号失败',
+        title: t('importFailed'),
+        message: err instanceof Error ? err.message : t('importAccountFailed'),
         variant: 'error',
         position: 'top-right',
       });
@@ -885,8 +888,8 @@ export function AddAccountDrawer({ open, onOpenChange, onSuccess }: AddAccountDr
     const refreshToken = kiroImportRefreshToken.trim();
     if (!refreshToken) {
       toasterRef.current?.show({
-        title: '输入错误',
-        message: '请粘贴 refresh_token',
+        title: t('inputError'),
+        message: t('pasteRefreshToken'),
         variant: 'warning',
         position: 'top-right',
       });
@@ -905,8 +908,8 @@ export function AddAccountDrawer({ open, onOpenChange, onSuccess }: AddAccountDr
       }
 
       toasterRef.current?.show({
-        title: '添加成功',
-        message: 'Kiro 账号已导入',
+        title: t('addSuccess'),
+        message: t('kiroAccountImported'),
         variant: 'success',
         position: 'top-right',
       });
@@ -917,8 +920,8 @@ export function AddAccountDrawer({ open, onOpenChange, onSuccess }: AddAccountDr
       onSuccess?.();
     } catch (err) {
       toasterRef.current?.show({
-        title: '导入失败',
-        message: err instanceof Error ? err.message : '导入 Kiro 账号失败',
+        title: t('importFailed'),
+        message: err instanceof Error ? err.message : t('importKiroFailed'),
         variant: 'error',
         position: 'top-right',
       });
@@ -930,8 +933,8 @@ export function AddAccountDrawer({ open, onOpenChange, onSuccess }: AddAccountDr
     const raw = kiroBatchJson.replace(/^\uFEFF/, '').trim();
     if (!raw) {
       toasterRef.current?.show({
-        title: '输入错误',
-        message: '请粘贴批量 JSON 内容',
+        title: t('inputError'),
+        message: t('pasteBatchJson'),
         variant: 'warning',
         position: 'top-right',
       });
@@ -951,8 +954,8 @@ export function AddAccountDrawer({ open, onOpenChange, onSuccess }: AddAccountDr
         parsed = JSON.parse(`[${normalized}]`);
       } catch {
         toasterRef.current?.show({
-          title: 'JSON 格式错误',
-          message: '请输入有效 JSON（支持 JSON 数组，或多个 JSON 对象用逗号分隔）',
+          title: t('jsonFormatError'),
+          message: t('invalidJsonArray'),
           variant: 'warning',
           position: 'top-right',
         });
@@ -963,8 +966,8 @@ export function AddAccountDrawer({ open, onOpenChange, onSuccess }: AddAccountDr
     const items: unknown[] = Array.isArray(parsed) ? parsed : [parsed];
     if (items.length === 0) {
       toasterRef.current?.show({
-        title: '没有可导入项',
-        message: 'JSON 为空，请检查输入内容',
+        title: t('nothingToImport'),
+        message: t('jsonEmpty'),
         variant: 'warning',
         position: 'top-right',
       });
@@ -975,7 +978,7 @@ export function AddAccountDrawer({ open, onOpenChange, onSuccess }: AddAccountDr
       if (typeof item === 'string' && item.trim()) return { token: item.trim() };
 
       if (!item || typeof item !== 'object' || Array.isArray(item)) {
-        return { token: '', error: '只支持对象或字符串' };
+        return { token: '', error: t('onlyObjectOrString') };
       }
 
       const obj = item as Record<string, unknown>;
@@ -997,7 +1000,7 @@ export function AddAccountDrawer({ open, onOpenChange, onSuccess }: AddAccountDr
       })();
 
       if (typeof tokenCandidate !== 'string' || !tokenCandidate.trim()) {
-        return { token: '', error: '找不到 RefreshToken（对象里必须至少有一个字符串值）' };
+        return { token: '', error: t('noRefreshTokenFound') };
       }
 
       return { token: tokenCandidate.trim() };
@@ -1007,7 +1010,7 @@ export function AddAccountDrawer({ open, onOpenChange, onSuccess }: AddAccountDr
       extracted.map((entry, idx) => ({
         index: idx + 1,
         status: entry.token ? 'pending' : 'error',
-        message: entry.token ? '等待导入' : entry.error || '解析失败',
+        message: entry.token ? t('waitingImport') : entry.error || t('parseFailed'),
       }))
     );
 
@@ -1034,7 +1037,7 @@ export function AddAccountDrawer({ open, onOpenChange, onSuccess }: AddAccountDr
         continue;
       }
 
-      updateResult(index, { status: 'pending', message: '导入中...' });
+      updateResult(index, { status: 'pending', message: t('importing') });
 
       try {
         const account = await createKiroAccount({
@@ -1057,12 +1060,12 @@ export function AddAccountDrawer({ open, onOpenChange, onSuccess }: AddAccountDr
         } catch {}
 
         successCount++;
-        updateResult(index, { status: 'success', email, available, message: '成功' });
+        updateResult(index, { status: 'success', email, available, message: t('success') });
       } catch (err) {
         failedCount++;
         updateResult(index, {
           status: 'error',
-          message: err instanceof Error ? err.message : '导入失败',
+          message: err instanceof Error ? err.message : t('importFailed'),
         });
       }
     }
@@ -1080,8 +1083,8 @@ export function AddAccountDrawer({ open, onOpenChange, onSuccess }: AddAccountDr
       successCount === 0 ? 'error' : failedCount > 0 ? 'warning' : 'success';
 
     toasterRef.current?.show({
-      title: '批量导入完成',
-      message: `成功 ${successCount}，失败 ${failedCount}`,
+      title: t('batchImportDone'),
+      message: t('batchImportResult', { success: successCount, failed: failedCount }),
       variant,
       position: 'top-right',
     });
@@ -1096,8 +1099,8 @@ export function AddAccountDrawer({ open, onOpenChange, onSuccess }: AddAccountDr
 
     if (!refreshToken || !clientId || !clientSecret) {
       toasterRef.current?.show({
-        title: '输入错误',
-        message: '请填写 refresh_token / client_id / client_secret',
+        title: t('inputError'),
+        message: t('fillRequiredFields'),
         variant: 'warning',
         position: 'top-right',
       });
@@ -1119,8 +1122,8 @@ export function AddAccountDrawer({ open, onOpenChange, onSuccess }: AddAccountDr
       }
 
       toasterRef.current?.show({
-        title: '导入成功',
-        message: 'AWS-IMA（Builder ID）账号已成功添加',
+        title: t('importSuccess'),
+        message: t('awsIdcAccountAdded'),
         variant: 'success',
         position: 'top-right',
       });
@@ -1131,8 +1134,8 @@ export function AddAccountDrawer({ open, onOpenChange, onSuccess }: AddAccountDr
       onSuccess?.();
     } catch (err) {
       toasterRef.current?.show({
-        title: '导入失败',
-        message: err instanceof Error ? err.message : '导入 AWS-IMA（Builder ID）账号失败',
+        title: t('importFailed'),
+        message: err instanceof Error ? err.message : t('importAwsIdcFailed'),
         variant: 'error',
         position: 'top-right',
       });
@@ -1148,8 +1151,8 @@ export function AddAccountDrawer({ open, onOpenChange, onSuccess }: AddAccountDr
 
     if (!refreshToken || !clientId || !clientSecret) {
       toasterRef.current?.show({
-        title: '输入错误',
-        message: '请填写 refresh_token / client_id / client_secret',
+        title: t('inputError'),
+        message: t('fillRequiredFields'),
         variant: 'warning',
         position: 'top-right',
       });
@@ -1170,8 +1173,8 @@ export function AddAccountDrawer({ open, onOpenChange, onSuccess }: AddAccountDr
       }
 
       toasterRef.current?.show({
-        title: '导入成功',
-        message: '企业账户（Enterprise）已成功添加',
+        title: t('importSuccess'),
+        message: t('enterpriseAccountAdded'),
         variant: 'success',
         position: 'top-right',
       });
@@ -1182,8 +1185,8 @@ export function AddAccountDrawer({ open, onOpenChange, onSuccess }: AddAccountDr
       onSuccess?.();
     } catch (err) {
       toasterRef.current?.show({
-        title: '导入失败',
-        message: err instanceof Error ? err.message : '导入企业账户失败',
+        title: t('importFailed'),
+        message: err instanceof Error ? err.message : t('importEnterpriseFailed'),
         variant: 'error',
         position: 'top-right',
       });
@@ -1195,8 +1198,8 @@ export function AddAccountDrawer({ open, onOpenChange, onSuccess }: AddAccountDr
     const raw = kiroEnterpriseJsonText.replace(/^\uFEFF/, '').trim();
     if (!raw) {
       toasterRef.current?.show({
-        title: '输入错误',
-        message: '请粘贴 JSON 内容',
+        title: t('inputError'),
+        message: t('pasteJsonContent'),
         variant: 'warning',
         position: 'top-right',
       });
@@ -1216,8 +1219,8 @@ export function AddAccountDrawer({ open, onOpenChange, onSuccess }: AddAccountDr
         parsed = JSON.parse(`[${normalized}]`);
       } catch {
         toasterRef.current?.show({
-          title: 'JSON 格式错误',
-          message: '请输入有效 JSON（支持 JSON 对象或 JSON 数组；也支持多个对象用逗号分隔）',
+          title: t('jsonFormatError'),
+          message: t('invalidJsonObjectOrArray'),
           variant: 'warning',
           position: 'top-right',
         });
@@ -1228,8 +1231,8 @@ export function AddAccountDrawer({ open, onOpenChange, onSuccess }: AddAccountDr
     const items: unknown[] = Array.isArray(parsed) ? parsed : [parsed];
     if (items.length === 0) {
       toasterRef.current?.show({
-        title: '没有可导入项',
-        message: 'JSON 为空，请检查输入内容',
+        title: t('nothingToImport'),
+        message: t('jsonEmpty'),
         variant: 'warning',
         position: 'top-right',
       });
@@ -1254,7 +1257,7 @@ export function AddAccountDrawer({ open, onOpenChange, onSuccess }: AddAccountDr
       items.map((_, idx) => ({
         index: idx + 1,
         status: 'pending' as const,
-        message: '等待导入',
+        message: t('waitingImport'),
       }))
     );
     setIsKiroEnterpriseJsonImporting(true);
@@ -1276,7 +1279,7 @@ export function AddAccountDrawer({ open, onOpenChange, onSuccess }: AddAccountDr
 
       if (!item || typeof item !== 'object' || Array.isArray(item)) {
         failedCount++;
-        updateResult(index, { status: 'error', message: '仅支持 JSON 对象（或对象数组）' });
+        updateResult(index, { status: 'error', message: t('onlyJsonObject') });
         continue;
       }
 
@@ -1307,12 +1310,12 @@ export function AddAccountDrawer({ open, onOpenChange, onSuccess }: AddAccountDr
         failedCount++;
         updateResult(index, {
           status: 'error',
-          message: '缺少 refresh_token / client_id / client_secret',
+          message: t('missingRequiredFields'),
         });
         continue;
       }
 
-      updateResult(index, { status: 'pending', message: '导入中...' });
+      updateResult(index, { status: 'pending', message: t('importing') });
 
       try {
         const account = await importKiroEnterpriseAccount({
@@ -1335,13 +1338,13 @@ export function AddAccountDrawer({ open, onOpenChange, onSuccess }: AddAccountDr
         updateResult(index, {
           status: 'success',
           accountName: account.account_name || undefined,
-          message: '成功',
+          message: t('success'),
         });
       } catch (err) {
         failedCount++;
         updateResult(index, {
           status: 'error',
-          message: err instanceof Error ? err.message : '导入失败',
+          message: err instanceof Error ? err.message : t('importFailed'),
         });
       }
     }
@@ -1358,8 +1361,8 @@ export function AddAccountDrawer({ open, onOpenChange, onSuccess }: AddAccountDr
     // Single success: close drawer
     if (items.length === 1 && successCount === 1) {
       toasterRef.current?.show({
-        title: '导入成功',
-        message: '企业账户（Enterprise）已成功添加',
+        title: t('importSuccess'),
+        message: t('enterpriseAccountAdded'),
         variant: 'success',
         position: 'top-right',
       });
@@ -1372,8 +1375,8 @@ export function AddAccountDrawer({ open, onOpenChange, onSuccess }: AddAccountDr
       successCount === 0 ? 'error' : failedCount > 0 ? 'warning' : 'success';
 
     toasterRef.current?.show({
-      title: 'JSON 导入完成',
-      message: `成功 ${successCount}，失败 ${failedCount}`,
+      title: t('jsonImportDone'),
+      message: t('batchImportResult', { success: successCount, failed: failedCount }),
       variant,
       position: 'top-right',
     });
@@ -1383,8 +1386,8 @@ export function AddAccountDrawer({ open, onOpenChange, onSuccess }: AddAccountDr
     const raw = kiroAwsIdcJsonText.replace(/^\uFEFF/, '').trim();
     if (!raw) {
       toasterRef.current?.show({
-        title: '输入错误',
-        message: '请粘贴 JSON 内容',
+        title: t('inputError'),
+        message: t('pasteJsonContent'),
         variant: 'warning',
         position: 'top-right',
       });
@@ -1404,8 +1407,8 @@ export function AddAccountDrawer({ open, onOpenChange, onSuccess }: AddAccountDr
         parsed = JSON.parse(`[${normalized}]`);
       } catch {
         toasterRef.current?.show({
-          title: 'JSON 格式错误',
-          message: '请输入有效 JSON（支持 JSON 对象或 JSON 数组；也支持多个对象用逗号分隔）',
+          title: t('jsonFormatError'),
+          message: t('invalidJsonObjectOrArray'),
           variant: 'warning',
           position: 'top-right',
         });
@@ -1416,8 +1419,8 @@ export function AddAccountDrawer({ open, onOpenChange, onSuccess }: AddAccountDr
     const items: unknown[] = Array.isArray(parsed) ? parsed : [parsed];
     if (items.length === 0) {
       toasterRef.current?.show({
-        title: '没有可导入项',
-        message: 'JSON 为空，请检查输入内容',
+        title: t('nothingToImport'),
+        message: t('jsonEmpty'),
         variant: 'warning',
         position: 'top-right',
       });
@@ -1451,7 +1454,7 @@ export function AddAccountDrawer({ open, onOpenChange, onSuccess }: AddAccountDr
       items.map((_, idx) => ({
         index: idx + 1,
         status: 'pending',
-        message: '等待导入',
+        message: t('waitingImport'),
       }))
     );
     setIsKiroAwsIdcJsonImporting(true);
@@ -1473,7 +1476,7 @@ export function AddAccountDrawer({ open, onOpenChange, onSuccess }: AddAccountDr
 
       if (!item || typeof item !== 'object' || Array.isArray(item)) {
         failedCount++;
-        updateResult(index, { status: 'error', message: '仅支持 JSON 对象（或对象数组）' });
+        updateResult(index, { status: 'error', message: t('onlyJsonObject') });
         continue;
       }
 
@@ -1510,12 +1513,12 @@ export function AddAccountDrawer({ open, onOpenChange, onSuccess }: AddAccountDr
         failedCount++;
         updateResult(index, {
           status: 'error',
-          message: '缺少 refresh_token / client_id / client_secret（可通过字段映射指定字段名）',
+          message: t('missingRequiredFieldsMapping'),
         });
         continue;
       }
 
-      updateResult(index, { status: 'pending', message: '导入中...' });
+      updateResult(index, { status: 'pending', message: t('importing') });
 
       try {
         const region = (regionFromItem || kiroAwsIdcRegion).trim();
@@ -1531,13 +1534,13 @@ export function AddAccountDrawer({ open, onOpenChange, onSuccess }: AddAccountDr
         updateResult(index, {
           status: 'success',
           accountName: account.account_name || undefined,
-          message: '成功',
+          message: t('success'),
         });
       } catch (err) {
         failedCount++;
         updateResult(index, {
           status: 'error',
-          message: err instanceof Error ? err.message : '导入失败',
+          message: err instanceof Error ? err.message : t('importFailed'),
         });
       }
     }
@@ -1555,8 +1558,8 @@ export function AddAccountDrawer({ open, onOpenChange, onSuccess }: AddAccountDr
       successCount === 0 ? 'error' : failedCount > 0 ? 'warning' : 'success';
 
     toasterRef.current?.show({
-      title: 'JSON 导入完成',
-      message: `成功 ${successCount}，失败 ${failedCount}`,
+      title: t('jsonImportDone'),
+      message: t('batchImportResult', { success: successCount, failed: failedCount }),
       variant,
       position: 'top-right',
     });
@@ -1576,8 +1579,8 @@ export function AddAccountDrawer({ open, onOpenChange, onSuccess }: AddAccountDr
       window.open(result.data.auth_url, '_blank', 'width=600,height=700');
     } catch (err) {
       toasterRef.current?.show({
-        title: '获取授权链接失败',
-        message: err instanceof Error ? err.message : '获取 Kiro 授权链接失败',
+        title: t('fetchAuthUrlFailed'),
+        message: err instanceof Error ? err.message : t('fetchKiroAuthUrlFailed'),
         variant: 'error',
         position: 'top-right',
       });
@@ -1627,8 +1630,8 @@ export function AddAccountDrawer({ open, onOpenChange, onSuccess }: AddAccountDr
       setIsWaitingAuth(false);
       setKiroAwsIdcStatus('error');
       toasterRef.current?.show({
-        title: '发起授权失败',
-        message: err instanceof Error ? err.message : '发起 AWS-IMA（Builder ID）授权失败',
+        title: t('initiateAuthFailed'),
+        message: err instanceof Error ? err.message : t('initiateAwsIdcAuthFailed'),
         variant: 'error',
         position: 'top-right',
       });
@@ -1664,8 +1667,8 @@ export function AddAccountDrawer({ open, onOpenChange, onSuccess }: AddAccountDr
       window.open(result.auth_url, '_blank', 'width=600,height=700');
     } catch (err) {
       toasterRef.current?.show({
-        title: '获取授权链接失败',
-        message: err instanceof Error ? err.message : '获取 Codex 授权链接失败',
+        title: t('fetchAuthUrlFailed'),
+        message: err instanceof Error ? err.message : t('fetchCodexAuthUrlFailed'),
         variant: 'error',
         position: 'top-right',
       });
@@ -1677,8 +1680,8 @@ export function AddAccountDrawer({ open, onOpenChange, onSuccess }: AddAccountDr
     const url = callbackUrl.trim();
     if (!url) {
       toasterRef.current?.show({
-        title: '输入错误',
-        message: '请粘贴 callback_url',
+        title: t('inputError'),
+        message: t('pasteCallbackUrl'),
         variant: 'warning',
         position: 'top-right',
       });
@@ -1689,8 +1692,8 @@ export function AddAccountDrawer({ open, onOpenChange, onSuccess }: AddAccountDr
       await submitCodexOAuthCallback(url);
 
       toasterRef.current?.show({
-        title: '添加成功',
-        message: 'Codex 账号已添加',
+        title: t('addSuccess'),
+        message: t('codexAccountAdded'),
         variant: 'success',
         position: 'top-right',
       });
@@ -1701,8 +1704,8 @@ export function AddAccountDrawer({ open, onOpenChange, onSuccess }: AddAccountDr
       onSuccess?.();
     } catch (err) {
       toasterRef.current?.show({
-        title: '添加失败',
-        message: err instanceof Error ? err.message : '提交 Codex callback 失败',
+        title: t('addFailed'),
+        message: err instanceof Error ? err.message : t('submitCodexCallbackFailed'),
         variant: 'error',
         position: 'top-right',
       });
@@ -1714,8 +1717,8 @@ export function AddAccountDrawer({ open, onOpenChange, onSuccess }: AddAccountDr
     const credentialJson = codexCredentialJson.replace(/^\uFEFF/, '').trim();
     if (!credentialJson) {
       toasterRef.current?.show({
-        title: '输入错误',
-        message: '请粘贴 Codex credential_json',
+        title: t('inputError'),
+        message: t('pasteCodexCredential'),
         variant: 'warning',
         position: 'top-right',
       });
@@ -1727,8 +1730,8 @@ export function AddAccountDrawer({ open, onOpenChange, onSuccess }: AddAccountDr
       parsed = JSON.parse(credentialJson);
     } catch {
       toasterRef.current?.show({
-        title: '凭证格式错误',
-        message: '请输入有效的 JSON（支持单个对象或数组）',
+        title: t('credentialFormatError'),
+        message: t('invalidJsonSingleOrArray'),
         variant: 'warning',
         position: 'top-right',
       });
@@ -1737,8 +1740,8 @@ export function AddAccountDrawer({ open, onOpenChange, onSuccess }: AddAccountDr
 
     if (!parsed || typeof parsed !== 'object') {
       toasterRef.current?.show({
-        title: '凭证格式错误',
-        message: '请输入有效的 JSON（支持单个对象或数组）',
+        title: t('credentialFormatError'),
+        message: t('invalidJsonSingleOrArray'),
         variant: 'warning',
         position: 'top-right',
       });
@@ -1749,8 +1752,8 @@ export function AddAccountDrawer({ open, onOpenChange, onSuccess }: AddAccountDr
     const items: any[] = isBatch ? parsed : [parsed];
     if (isBatch && items.length === 0) {
       toasterRef.current?.show({
-        title: '凭证格式错误',
-        message: 'JSON 数组不能为空',
+        title: t('credentialFormatError'),
+        message: t('jsonArrayEmpty'),
         variant: 'warning',
         position: 'top-right',
       });
@@ -1760,8 +1763,8 @@ export function AddAccountDrawer({ open, onOpenChange, onSuccess }: AddAccountDr
     const providedName = codexAccountName.trim();
     if (isBatch && providedName) {
       toasterRef.current?.show({
-        title: '提示',
-        message: '批量导入会自动命名，已忽略“账号名称”',
+        title: t('notice'),
+        message: t('batchAutoNaming'),
         variant: 'warning',
         position: 'top-right',
       });
@@ -1776,7 +1779,7 @@ export function AddAccountDrawer({ open, onOpenChange, onSuccess }: AddAccountDr
         const item = items[i];
         if (!item || typeof item !== 'object' || Array.isArray(item)) {
           failedCount++;
-          errors.push(`第 ${i + 1} 个条目不是 JSON 对象`);
+          errors.push(t('entryNotJsonObject', { index: i + 1 }));
           continue;
         }
         try {
@@ -1788,14 +1791,14 @@ export function AddAccountDrawer({ open, onOpenChange, onSuccess }: AddAccountDr
           successCount++;
         } catch (err) {
           failedCount++;
-          errors.push(`第 ${i + 1} 个导入失败：${err instanceof Error ? err.message : '未知错误'}`);
+          errors.push(t('entryImportFailed', { index: i + 1, error: err instanceof Error ? err.message : t('unknownError') }));
         }
       }
 
       if (successCount === 0) {
         toasterRef.current?.show({
-          title: '导入失败',
-          message: errors[0] || '导入 Codex 账号失败',
+          title: t('importFailed'),
+          message: errors[0] || t('importCodexFailed'),
           variant: 'error',
           position: 'top-right',
         });
@@ -1803,10 +1806,10 @@ export function AddAccountDrawer({ open, onOpenChange, onSuccess }: AddAccountDr
       }
 
       toasterRef.current?.show({
-        title: isBatch ? '批量导入完成' : '导入成功',
+        title: isBatch ? t('batchImportDone') : t('importSuccess'),
         message: isBatch
-          ? `成功 ${successCount} 个${failedCount ? `，失败 ${failedCount} 个` : ''}`
-          : 'Codex 账号已添加',
+          ? t('batchImportResult', { success: successCount, failed: failedCount })
+          : t('codexAccountAdded'),
         variant: failedCount ? 'warning' : 'success',
         position: 'top-right',
       });
@@ -1817,8 +1820,8 @@ export function AddAccountDrawer({ open, onOpenChange, onSuccess }: AddAccountDr
       onSuccess?.();
     } catch (err) {
       toasterRef.current?.show({
-        title: '导入失败',
-        message: err instanceof Error ? err.message : '导入 Codex 账号失败',
+        title: t('importFailed'),
+        message: err instanceof Error ? err.message : t('importCodexFailed'),
         variant: 'error',
         position: 'top-right',
       });
@@ -1842,8 +1845,8 @@ export function AddAccountDrawer({ open, onOpenChange, onSuccess }: AddAccountDr
       window.open(result.data.auth_url, '_blank', 'width=600,height=700');
     } catch (err) {
       toasterRef.current?.show({
-        title: '获取授权链接失败',
-        message: err instanceof Error ? err.message : '获取Qwen授权链接失败',
+        title: t('fetchAuthUrlFailed'),
+        message: err instanceof Error ? err.message : t('fetchQwenAuthUrlFailed'),
         variant: 'error',
         position: 'top-right',
       });
@@ -1855,8 +1858,8 @@ export function AddAccountDrawer({ open, onOpenChange, onSuccess }: AddAccountDr
     const credentialJson = qwenCredentialJson.replace(/^\uFEFF/, '').trim();
     if (!credentialJson) {
       toasterRef.current?.show({
-        title: '输入错误',
-        message: '请粘贴 QwenCli JSON 凭证',
+        title: t('inputError'),
+        message: t('pasteQwenCredential'),
         variant: 'warning',
         position: 'top-right',
       });
@@ -1894,8 +1897,8 @@ export function AddAccountDrawer({ open, onOpenChange, onSuccess }: AddAccountDr
 
       if (typeof type === 'string' && type.trim() && type.trim().toLowerCase() !== 'qwen') {
         toasterRef.current?.show({
-          title: '凭证类型不匹配',
-          message: '此处只接受 Qwen 的凭证（type 应为 qwen）',
+          title: t('credentialTypeMismatch'),
+          message: t('qwenCredentialOnly'),
           variant: 'warning',
           position: 'top-right',
         });
@@ -1903,8 +1906,8 @@ export function AddAccountDrawer({ open, onOpenChange, onSuccess }: AddAccountDr
       }
       if (typeof accessToken !== 'string' || !accessToken.trim()) {
         toasterRef.current?.show({
-          title: '凭证不完整',
-          message: '凭证中缺少 access_token，请确认复制的是完整 JSON',
+          title: t('credentialIncomplete'),
+          message: t('missingAccessToken'),
           variant: 'warning',
           position: 'top-right',
         });
@@ -1913,16 +1916,16 @@ export function AddAccountDrawer({ open, onOpenChange, onSuccess }: AddAccountDr
     } catch (err) {
       if (err instanceof Error && err.message === 'bulk-json') {
         toasterRef.current?.show({
-          title: '暂不支持批量导入',
-          message: '你粘贴的是一个 JSON 数组（多个账号），目前仅支持单个账号导入',
+          title: t('batchNotSupported'),
+          message: t('batchNotSupportedMsg'),
           variant: 'warning',
           position: 'top-right',
         });
         return;
       }
       toasterRef.current?.show({
-        title: '凭证格式错误',
-        message: '请输入有效的 JSON（建议直接粘贴 QwenCli 导出的原始内容）',
+        title: t('credentialFormatError'),
+        message: t('invalidQwenJson'),
         variant: 'warning',
         position: 'top-right',
       });
@@ -1939,8 +1942,8 @@ export function AddAccountDrawer({ open, onOpenChange, onSuccess }: AddAccountDr
       });
 
       toasterRef.current?.show({
-        title: '导入成功',
-        message: 'Qwen 账号已成功添加',
+        title: t('importSuccess'),
+        message: t('qwenAccountAdded'),
         variant: 'success',
         position: 'top-right',
       });
@@ -1951,8 +1954,8 @@ export function AddAccountDrawer({ open, onOpenChange, onSuccess }: AddAccountDr
       onSuccess?.();
     } catch (err) {
       toasterRef.current?.show({
-        title: '导入失败',
-        message: err instanceof Error ? err.message : '导入 Qwen 账号失败',
+        title: t('importFailed'),
+        message: err instanceof Error ? err.message : t('importQwenFailed'),
         variant: 'error',
         position: 'top-right',
       });
@@ -1974,8 +1977,8 @@ export function AddAccountDrawer({ open, onOpenChange, onSuccess }: AddAccountDr
       window.open(result.auth_url, '_blank', 'width=600,height=700');
     } catch (err) {
       toasterRef.current?.show({
-        title: '获取授权链接失败',
-        message: err instanceof Error ? err.message : '获取 GeminiCLI 授权链接失败',
+        title: t('fetchAuthUrlFailed'),
+        message: err instanceof Error ? err.message : t('fetchGeminiAuthUrlFailed'),
         variant: 'error',
         position: 'top-right',
       });
@@ -1987,8 +1990,8 @@ export function AddAccountDrawer({ open, onOpenChange, onSuccess }: AddAccountDr
     const url = callbackUrl.trim();
     if (!url) {
       (toasterRef.current?.show ?? showToast)({
-        title: '输入错误',
-        message: '请粘贴 callback_url',
+        title: t('inputError'),
+        message: t('pasteCallbackUrl'),
         variant: 'warning',
         position: 'top-right',
       });
@@ -1999,8 +2002,8 @@ export function AddAccountDrawer({ open, onOpenChange, onSuccess }: AddAccountDr
       await submitGeminiCLIOAuthCallback(url);
 
       (toasterRef.current?.show ?? showToast)({
-        title: '添加成功',
-        message: 'GeminiCLI 账号已添加',
+        title: t('addSuccess'),
+        message: t('geminiAccountAdded'),
         variant: 'success',
         position: 'top-right',
       });
@@ -2011,8 +2014,8 @@ export function AddAccountDrawer({ open, onOpenChange, onSuccess }: AddAccountDr
       onSuccess?.();
     } catch (err) {
       (toasterRef.current?.show ?? showToast)({
-        title: '添加失败',
-        message: err instanceof Error ? err.message : '提交 GeminiCLI callback 失败',
+        title: t('addFailed'),
+        message: err instanceof Error ? err.message : t('submitGeminiCallbackFailed'),
         variant: 'error',
         position: 'top-right',
       });
@@ -2024,8 +2027,8 @@ export function AddAccountDrawer({ open, onOpenChange, onSuccess }: AddAccountDr
     const credentialJson = geminiCliCredentialJson.replace(/^\uFEFF/, '').trim();
     if (!credentialJson) {
       toasterRef.current?.show({
-        title: '输入错误',
-        message: '请粘贴 GeminiCLI credential_json',
+        title: t('inputError'),
+        message: t('pasteGeminiCredential'),
         variant: 'warning',
         position: 'top-right',
       });
@@ -2037,8 +2040,8 @@ export function AddAccountDrawer({ open, onOpenChange, onSuccess }: AddAccountDr
       parsed = JSON.parse(credentialJson);
     } catch {
       toasterRef.current?.show({
-        title: '凭证格式错误',
-        message: '请输入有效的 JSON（支持单个对象或数组）',
+        title: t('credentialFormatError'),
+        message: t('invalidJsonSingleOrArray'),
         variant: 'warning',
         position: 'top-right',
       });
@@ -2047,8 +2050,8 @@ export function AddAccountDrawer({ open, onOpenChange, onSuccess }: AddAccountDr
 
     if (!parsed || typeof parsed !== 'object') {
       toasterRef.current?.show({
-        title: '凭证格式错误',
-        message: '请输入有效的 JSON（支持单个对象或数组）',
+        title: t('credentialFormatError'),
+        message: t('invalidJsonSingleOrArray'),
         variant: 'warning',
         position: 'top-right',
       });
@@ -2059,8 +2062,8 @@ export function AddAccountDrawer({ open, onOpenChange, onSuccess }: AddAccountDr
     const items: any[] = isBatch ? parsed : [parsed];
     if (isBatch && items.length === 0) {
       toasterRef.current?.show({
-        title: '凭证格式错误',
-        message: 'JSON 数组不能为空',
+        title: t('credentialFormatError'),
+        message: t('jsonArrayEmpty'),
         variant: 'warning',
         position: 'top-right',
       });
@@ -2076,7 +2079,7 @@ export function AddAccountDrawer({ open, onOpenChange, onSuccess }: AddAccountDr
         const item = items[i];
         if (!item || typeof item !== 'object' || Array.isArray(item)) {
           failedCount++;
-          errors.push(`第 ${i + 1} 个条目不是 JSON 对象`);
+          errors.push(t('entryNotJsonObject', { index: i + 1 }));
           continue;
         }
         try {
@@ -2087,14 +2090,14 @@ export function AddAccountDrawer({ open, onOpenChange, onSuccess }: AddAccountDr
           successCount++;
         } catch (err) {
           failedCount++;
-          errors.push(`第 ${i + 1} 个导入失败：${err instanceof Error ? err.message : '未知错误'}`);
+          errors.push(t('entryImportFailed', { index: i + 1, error: err instanceof Error ? err.message : t('unknownError') }));
         }
       }
 
       if (successCount === 0) {
         (toasterRef.current?.show ?? showToast)({
-          title: '导入失败',
-          message: errors[0] || '导入 GeminiCLI 账号失败',
+          title: t('importFailed'),
+          message: errors[0] || t('importGeminiFailed'),
           variant: 'error',
           position: 'top-right',
         });
@@ -2102,10 +2105,10 @@ export function AddAccountDrawer({ open, onOpenChange, onSuccess }: AddAccountDr
       }
 
       (toasterRef.current?.show ?? showToast)({
-        title: isBatch ? '批量导入完成' : '导入成功',
+        title: isBatch ? t('batchImportDone') : t('importSuccess'),
         message: isBatch
-          ? `成功 ${successCount} 个${failedCount ? `，失败 ${failedCount} 个` : ''}`
-          : 'GeminiCLI 账号已添加',
+          ? t('batchImportResult', { success: successCount, failed: failedCount })
+          : t('geminiAccountAdded'),
         variant: failedCount ? 'warning' : 'success',
         position: 'top-right',
       });
@@ -2116,8 +2119,8 @@ export function AddAccountDrawer({ open, onOpenChange, onSuccess }: AddAccountDr
       onSuccess?.();
     } catch (err) {
       (toasterRef.current?.show ?? showToast)({
-        title: '导入失败',
-        message: err instanceof Error ? err.message : '导入 GeminiCLI 账号失败',
+        title: t('importFailed'),
+        message: err instanceof Error ? err.message : t('importGeminiFailed'),
         variant: 'error',
         position: 'top-right',
       });
@@ -2133,8 +2136,8 @@ export function AddAccountDrawer({ open, onOpenChange, onSuccess }: AddAccountDr
 
     if (!userId || !token) {
       toasterRef.current?.show({
-        title: '输入错误',
-        message: '请填写 ZAI_USERID 与 ZAI_TOKEN',
+        title: t('inputError'),
+        message: t('fillZaiTtsFields'),
         variant: 'warning',
         position: 'top-right',
       });
@@ -2150,8 +2153,8 @@ export function AddAccountDrawer({ open, onOpenChange, onSuccess }: AddAccountDr
       });
 
       (toasterRef.current?.show ?? showToast)({
-        title: '添加成功',
-        message: 'ZAI TTS 账号已添加',
+        title: t('addSuccess'),
+        message: t('zaiTtsAccountAdded'),
         variant: 'success',
         position: 'top-right',
       });
@@ -2162,8 +2165,8 @@ export function AddAccountDrawer({ open, onOpenChange, onSuccess }: AddAccountDr
       onSuccess?.();
     } catch (err) {
       (toasterRef.current?.show ?? showToast)({
-        title: '添加失败',
-        message: err instanceof Error ? err.message : '添加 ZAI TTS 账号失败',
+        title: t('addFailed'),
+        message: err instanceof Error ? err.message : t('addZaiTtsFailed'),
         variant: 'error',
         position: 'top-right',
       });
@@ -2177,8 +2180,8 @@ export function AddAccountDrawer({ open, onOpenChange, onSuccess }: AddAccountDr
 
     if (!token) {
       (toasterRef.current?.show ?? showToast)({
-        title: '输入错误',
-        message: '请填写 ZAI_TOKEN',
+        title: t('inputError'),
+        message: t('fillZaiToken'),
         variant: 'warning',
         position: 'top-right',
       });
@@ -2192,8 +2195,8 @@ export function AddAccountDrawer({ open, onOpenChange, onSuccess }: AddAccountDr
       });
 
       (toasterRef.current?.show ?? showToast)({
-        title: '添加成功',
-        message: 'ZAI Image 账号已添加',
+        title: t('addSuccess'),
+        message: t('zaiImageAccountAdded'),
         variant: 'success',
         position: 'top-right',
       });
@@ -2204,8 +2207,8 @@ export function AddAccountDrawer({ open, onOpenChange, onSuccess }: AddAccountDr
       onSuccess?.();
     } catch (err) {
       (toasterRef.current?.show ?? showToast)({
-        title: '添加失败',
-        message: err instanceof Error ? err.message : '添加 ZAI Image 账号失败',
+        title: t('addFailed'),
+        message: err instanceof Error ? err.message : t('addZaiImageFailed'),
         variant: 'error',
         position: 'top-right',
       });
@@ -2337,7 +2340,7 @@ export function AddAccountDrawer({ open, onOpenChange, onSuccess }: AddAccountDr
     >
       <DrawerContent>
         <DrawerHeader className="relative">
-          <DrawerTitle>添加账号向导</DrawerTitle>
+          <DrawerTitle>{t('addAccountWizard')}</DrawerTitle>
           <Button
             variant="ghost"
             size="icon"
@@ -2345,7 +2348,7 @@ export function AddAccountDrawer({ open, onOpenChange, onSuccess }: AddAccountDr
             onClick={handleClose}
           >
             <IconX className="h-4 w-4" />
-            <span className="sr-only">关闭</span>
+            <span className="sr-only">{tc('close')}</span>
           </Button>
         </DrawerHeader>
 
@@ -2356,7 +2359,7 @@ export function AddAccountDrawer({ open, onOpenChange, onSuccess }: AddAccountDr
           {step === 'platform' && (
             <div className="space-y-4">
               <p className="text-sm text-muted-foreground">
-                你希望添加哪种类型的账号？
+                {t('selectAccountType')}
               </p>
 
               <div className="space-y-3">
@@ -2382,10 +2385,10 @@ export function AddAccountDrawer({ open, onOpenChange, onSuccess }: AddAccountDr
                   <div className="flex-1">
                     <div className="flex items-center justify-between">
                       <h3 className="font-semibold">Antigravity</h3>
-                      <Badge variant="secondary">可用</Badge>
+                      <Badge variant="secondary">{t('available')}</Badge>
                     </div>
                     <p className="text-sm text-muted-foreground mt-1">
-                      OAuth 授权登录
+                      {t('oauthLogin')}
                     </p>
                   </div>
                 </label>
@@ -2412,10 +2415,10 @@ export function AddAccountDrawer({ open, onOpenChange, onSuccess }: AddAccountDr
                   <div className="flex-1">
                     <div className="flex items-center justify-between">
                       <h3 className="font-semibold">Kiro</h3>
-                      <Badge variant="secondary">可用</Badge>
+                      <Badge variant="secondary">{t('available')}</Badge>
                     </div>
                     <p className="text-sm text-muted-foreground mt-1">
-                      Refresh Token 导入或 AWS-IMA（Builder ID）
+                      {t('kiroImportDesc')}
                     </p>
                   </div>
                 </label>
@@ -2440,10 +2443,10 @@ export function AddAccountDrawer({ open, onOpenChange, onSuccess }: AddAccountDr
                   <div className="flex-1">
                     <div className="flex items-center justify-between">
                       <h3 className="font-semibold">Qwen</h3>
-                      <Badge variant="secondary">可用</Badge>
+                      <Badge variant="secondary">{t('available')}</Badge>
                     </div>
                     <p className="text-sm text-muted-foreground mt-1">
-                      QwenCli JSON 凭证导入
+                      {t('qwenImportDesc')}
                     </p>
                   </div>
                 </label>
@@ -2468,10 +2471,10 @@ export function AddAccountDrawer({ open, onOpenChange, onSuccess }: AddAccountDr
                   <div className="flex-1">
                     <div className="flex items-center justify-between">
                       <h3 className="font-semibold">Codex</h3>
-                      <Badge variant="secondary">可用</Badge>
+                      <Badge variant="secondary">{t('available')}</Badge>
                     </div>
                     <p className="text-sm text-muted-foreground mt-1">
-                      OAuth 登录 / 凭证 JSON 导入
+                      {t('oauthOrJsonImport')}
                     </p>
                   </div>
                 </label>
@@ -2496,10 +2499,10 @@ export function AddAccountDrawer({ open, onOpenChange, onSuccess }: AddAccountDr
                   <div className="flex-1">
                     <div className="flex items-center justify-between">
                       <h3 className="font-semibold">GeminiCLI</h3>
-                      <Badge variant="secondary">可用</Badge>
+                      <Badge variant="secondary">{t('available')}</Badge>
                     </div>
                     <p className="text-sm text-muted-foreground mt-1">
-                      OAuth 登录 / 凭证 JSON 导入
+                      {t('oauthOrJsonImport')}
                     </p>
                   </div>
                 </label>
@@ -2524,10 +2527,10 @@ export function AddAccountDrawer({ open, onOpenChange, onSuccess }: AddAccountDr
                   <div className="flex-1">
                     <div className="flex items-center justify-between">
                       <h3 className="font-semibold">ZAI TTS</h3>
-                      <Badge variant="secondary">可用</Badge>
+                      <Badge variant="secondary">{t('available')}</Badge>
                     </div>
                     <p className="text-sm text-muted-foreground mt-1">
-                      账号 + Token + 音色ID
+                      {t('zaiTtsDesc')}
                     </p>
                   </div>
                 </label>
@@ -2552,10 +2555,10 @@ export function AddAccountDrawer({ open, onOpenChange, onSuccess }: AddAccountDr
                   <div className="flex-1">
                     <div className="flex items-center justify-between">
                       <h3 className="font-semibold">ZAI Image</h3>
-                      <Badge variant="secondary">可用</Badge>
+                      <Badge variant="secondary">{t('available')}</Badge>
                     </div>
                     <p className="text-sm text-muted-foreground mt-1">
-                      Token（Cookie session）
+                      {t('zaiImageDesc')}
                     </p>
                   </div>
                 </label>
@@ -2567,7 +2570,7 @@ export function AddAccountDrawer({ open, onOpenChange, onSuccess }: AddAccountDr
           {step === 'kiro_provider' && platform === 'kiro' && (
             <div className="space-y-4">
               <p className="text-sm text-muted-foreground">
-                你希望通过哪条链路添加 Kiro 账号？
+                {t('selectKiroChannel')}
               </p>
 
               <div className="space-y-3">
@@ -2592,9 +2595,9 @@ export function AddAccountDrawer({ open, onOpenChange, onSuccess }: AddAccountDr
                     className="w-4 h-4 mt-1"
                   />
                   <div className="flex-1">
-                    <h3 className="font-semibold">Kiro OAuth（社交登录）</h3>
+                    <h3 className="font-semibold">{t('kiroOAuthSocial')}</h3>
                     <p className="text-sm text-muted-foreground mt-1">
-                      支持一键登录（OAuth）或 Refresh Token 导入
+                      {t('kiroOAuthSocialDesc')}
                     </p>
                   </div>
                 </label>
@@ -2620,9 +2623,9 @@ export function AddAccountDrawer({ open, onOpenChange, onSuccess }: AddAccountDr
                     className="w-4 h-4 mt-1"
                   />
                   <div className="flex-1">
-                    <h3 className="font-semibold">AWS-IMA（Builder ID / AWS IdC）</h3>
+                    <h3 className="font-semibold">{t('awsIma')}</h3>
                     <p className="text-sm text-muted-foreground mt-1">
-                      支持单个账户导入 / JSON 单个批量导入
+                      {t('awsImaDesc')}
                     </p>
                   </div>
                 </label>
@@ -2648,9 +2651,9 @@ export function AddAccountDrawer({ open, onOpenChange, onSuccess }: AddAccountDr
                     className="w-4 h-4 mt-1"
                   />
                   <div className="flex-1">
-                    <h3 className="font-semibold">企业账户（Enterprise）</h3>
+                    <h3 className="font-semibold">{t('enterprise')}</h3>
                     <p className="text-sm text-muted-foreground mt-1">
-                      支持手动填写凭据或 JSON 批量导入企业账户
+                      {t('enterpriseDesc')}
                     </p>
                   </div>
                 </label>
@@ -2661,7 +2664,7 @@ export function AddAccountDrawer({ open, onOpenChange, onSuccess }: AddAccountDr
           {/* 选择添加方式 (Qwen) */}
           {step === 'method' && platform === 'codex' && (
             <div className="space-y-4">
-              <p className="text-sm text-muted-foreground">选择添加方式</p>
+              <p className="text-sm text-muted-foreground">{t('selectAddMethod')}</p>
 
               <div className="space-y-3">
                 <label
@@ -2681,9 +2684,9 @@ export function AddAccountDrawer({ open, onOpenChange, onSuccess }: AddAccountDr
                     className="w-4 h-4 mt-1"
                   />
                   <div className="flex-1">
-                    <h3 className="font-semibold">OAuth 登录（推荐）</h3>
+                    <h3 className="font-semibold">{t('oauthRecommended')}</h3>
                     <p className="text-sm text-muted-foreground mt-1">
-                      打开授权页面，然后粘贴 callback URL 完成落库
+                      {t('oauthCallbackDesc')}
                     </p>
                   </div>
                 </label>
@@ -2705,9 +2708,9 @@ export function AddAccountDrawer({ open, onOpenChange, onSuccess }: AddAccountDr
                     className="w-4 h-4 mt-1"
                   />
                   <div className="flex-1">
-                    <h3 className="font-semibold">凭证 JSON 导入</h3>
+                    <h3 className="font-semibold">{t('credentialJsonImport')}</h3>
                     <p className="text-sm text-muted-foreground mt-1">
-                      适合你已经从 CLIProxyAPI / Codex CLI 导出了 codex-*.json
+                      {t('codexJsonImportDesc')}
                     </p>
                   </div>
                 </label>
@@ -2717,7 +2720,7 @@ export function AddAccountDrawer({ open, onOpenChange, onSuccess }: AddAccountDr
 
           {step === 'method' && platform === 'gemini' && (
             <div className="space-y-4">
-              <p className="text-sm text-muted-foreground">选择添加方式</p>
+              <p className="text-sm text-muted-foreground">{t('selectAddMethod')}</p>
 
               <div className="space-y-3">
                 <label
@@ -2737,9 +2740,9 @@ export function AddAccountDrawer({ open, onOpenChange, onSuccess }: AddAccountDr
                     className="w-4 h-4 mt-1"
                   />
                   <div className="flex-1">
-                    <h3 className="font-semibold">OAuth 登录（推荐）</h3>
+                    <h3 className="font-semibold">{t('oauthRecommended')}</h3>
                     <p className="text-sm text-muted-foreground mt-1">
-                      打开授权页面，然后粘贴 callback URL 完成落库
+                      {t('oauthCallbackDesc')}
                     </p>
                   </div>
                 </label>
@@ -2761,9 +2764,9 @@ export function AddAccountDrawer({ open, onOpenChange, onSuccess }: AddAccountDr
                     className="w-4 h-4 mt-1"
                   />
                   <div className="flex-1">
-                    <h3 className="font-semibold">凭证 JSON 导入</h3>
+                    <h3 className="font-semibold">{t('credentialJsonImport')}</h3>
                     <p className="text-sm text-muted-foreground mt-1">
-                      适合你已经从 GeminiCLI 导出了 credential.json
+                      {t('geminiJsonImportDesc')}
                     </p>
                   </div>
                 </label>
@@ -2774,7 +2777,7 @@ export function AddAccountDrawer({ open, onOpenChange, onSuccess }: AddAccountDr
           {step === 'method' && platform === 'qwen' && (
             <div className="space-y-4">
               <p className="text-sm text-muted-foreground">
-                选择添加方式
+                {t('selectAddMethod')}
               </p>
 
               <div className="space-y-3">
@@ -2793,9 +2796,9 @@ export function AddAccountDrawer({ open, onOpenChange, onSuccess }: AddAccountDr
                     className="w-4 h-4 mt-1"
                   />
                   <div className="flex-1">
-                    <h3 className="font-semibold">一键登录（OAuth，推荐）</h3>
+                    <h3 className="font-semibold">{t('oneClickOAuth')}</h3>
                     <p className="text-sm text-muted-foreground mt-1">
-                      打开授权页面后自动轮询完成登录
+                      {t('autoPollingDesc')}
                     </p>
                   </div>
                 </label>
@@ -2815,9 +2818,9 @@ export function AddAccountDrawer({ open, onOpenChange, onSuccess }: AddAccountDr
                     className="w-4 h-4 mt-1"
                   />
                   <div className="flex-1">
-                    <h3 className="font-semibold">凭证 JSON 导入</h3>
+                    <h3 className="font-semibold">{t('credentialJsonImport')}</h3>
                     <p className="text-sm text-muted-foreground mt-1">
-                      适合你已经从 QwenCli 导出了 credential_json
+                      {t('qwenJsonImportDesc')}
                     </p>
                   </div>
                 </label>
@@ -2829,7 +2832,7 @@ export function AddAccountDrawer({ open, onOpenChange, onSuccess }: AddAccountDr
           {step === 'method' && platform === 'kiro' && kiroProvider === 'social' && (
             <div className="space-y-4">
               <p className="text-sm text-muted-foreground">
-                选择添加方式
+                {t('selectAddMethod')}
               </p>
 
               <div className="space-y-3">
@@ -2848,9 +2851,9 @@ export function AddAccountDrawer({ open, onOpenChange, onSuccess }: AddAccountDr
                     className="w-4 h-4 mt-1"
                   />
                   <div className="flex-1">
-                    <h3 className="font-semibold">一键登录（OAuth，推荐）</h3>
+                    <h3 className="font-semibold">{t('oneClickOAuth')}</h3>
                     <p className="text-sm text-muted-foreground mt-1">
-                      需要安装并配置 AntiHook 来接管 kiro:// 回调
+                      {t('antiHookRequired')}
                     </p>
                   </div>
                 </label>
@@ -2870,9 +2873,9 @@ export function AddAccountDrawer({ open, onOpenChange, onSuccess }: AddAccountDr
                     className="w-4 h-4 mt-1"
                   />
                   <div className="flex-1">
-                    <h3 className="font-semibold">Refresh Token 导入</h3>
+                    <h3 className="font-semibold">{t('refreshTokenImport')}</h3>
                     <p className="text-sm text-muted-foreground mt-1">
-                      适合你已经能拿到 RefreshToken 的场景
+                      {t('refreshTokenDesc')}
                     </p>
                   </div>
                 </label>
@@ -2884,7 +2887,7 @@ export function AddAccountDrawer({ open, onOpenChange, onSuccess }: AddAccountDr
           {step === 'method' && platform === 'kiro' && kiroProvider === 'aws_idc' && (
             <div className="space-y-4">
               <p className="text-sm text-muted-foreground">
-                选择导入方式
+                {t('selectImportMethod')}
               </p>
 
               <div className="space-y-3">
@@ -2905,9 +2908,9 @@ export function AddAccountDrawer({ open, onOpenChange, onSuccess }: AddAccountDr
                     className="w-4 h-4 mt-1"
                   />
                   <div className="flex-1">
-                    <h3 className="font-semibold">单个账户导入</h3>
+                    <h3 className="font-semibold">{t('singleImport')}</h3>
                     <p className="text-sm text-muted-foreground mt-1">
-                      填写 refresh_token + client_id + client_secret
+                      {t('singleImportDesc')}
                     </p>
                   </div>
                 </label>
@@ -2929,9 +2932,9 @@ export function AddAccountDrawer({ open, onOpenChange, onSuccess }: AddAccountDr
                     className="w-4 h-4 mt-1"
                   />
                   <div className="flex-1">
-                    <h3 className="font-semibold">JSON 单个/批量导入</h3>
+                    <h3 className="font-semibold">{t('jsonBatchImport')}</h3>
                     <p className="text-sm text-muted-foreground mt-1">
-                      一个输入框，支持字段映射；region 未传则走默认值
+                      {t('awsIdcJsonDesc')}
                     </p>
                   </div>
                 </label>
@@ -2943,7 +2946,7 @@ export function AddAccountDrawer({ open, onOpenChange, onSuccess }: AddAccountDr
           {step === 'method' && platform === 'kiro' && kiroProvider === 'enterprise' && (
             <div className="space-y-4">
               <p className="text-sm text-muted-foreground">
-                选择导入方式
+                {t('selectImportMethod')}
               </p>
 
               <div className="space-y-3">
@@ -2964,9 +2967,9 @@ export function AddAccountDrawer({ open, onOpenChange, onSuccess }: AddAccountDr
                     className="w-4 h-4 mt-1"
                   />
                   <div className="flex-1">
-                    <h3 className="font-semibold">手动填写</h3>
+                    <h3 className="font-semibold">{t('manualFill')}</h3>
                     <p className="text-sm text-muted-foreground mt-1">
-                      填写 refreshToken + clientId + clientSecret 导入单个企业账户
+                      {t('enterpriseManualDesc')}
                     </p>
                   </div>
                 </label>
@@ -2988,9 +2991,9 @@ export function AddAccountDrawer({ open, onOpenChange, onSuccess }: AddAccountDr
                     className="w-4 h-4 mt-1"
                   />
                   <div className="flex-1">
-                    <h3 className="font-semibold">JSON 导入</h3>
+                    <h3 className="font-semibold">{t('jsonImport')}</h3>
                     <p className="text-sm text-muted-foreground mt-1">
-                      粘贴 JSON 文本，支持单个对象或数组批量导入
+                      {t('enterpriseJsonDesc')}
                     </p>
                   </div>
                 </label>
@@ -3001,7 +3004,7 @@ export function AddAccountDrawer({ open, onOpenChange, onSuccess }: AddAccountDr
           {step === 'method' && platform === 'antigravity' && (
             <div className="space-y-4">
               <p className="text-sm text-muted-foreground">
-                选择登录方式
+                {t('selectLoginMethod')}
               </p>
 
               <div className="space-y-3">
@@ -3021,7 +3024,7 @@ export function AddAccountDrawer({ open, onOpenChange, onSuccess }: AddAccountDr
                     className="w-4 h-4 mt-1"
                   />
                   <div className="flex-1">
-                    <h3 className="font-semibold">手动提交回调</h3>
+                    <h3 className="font-semibold">{t('manualCallback')}</h3>
                   </div>
                 </label>
 
@@ -3041,9 +3044,9 @@ export function AddAccountDrawer({ open, onOpenChange, onSuccess }: AddAccountDr
                     className="w-4 h-4 mt-1"
                   />
                   <div className="flex-1">
-                    <h3 className="font-semibold">Refresh Token 导入</h3>
+                    <h3 className="font-semibold">{t('refreshTokenImport')}</h3>
                     <p className="text-sm text-muted-foreground mt-1">
-                      直接粘贴 refresh_token 导入账号（适合已有 Token）
+                      {t('pasteRefreshTokenDesc')}
                     </p>
                   </div>
                 </label>
@@ -3058,11 +3061,11 @@ export function AddAccountDrawer({ open, onOpenChange, onSuccess }: AddAccountDr
                 <>
                   <div className="space-y-3">
                     <Label htmlFor="zai-tts-account-name" className="text-base font-semibold">
-                      账号名称（可选）
+                      {t('accountNameOptional')}
                     </Label>
                     <Input
                       id="zai-tts-account-name"
-                      placeholder="给这个账号起个名字（可不填）"
+                      placeholder={t('accountNamePlaceholder')}
                       value={zaiTtsAccountName}
                       onChange={(e) => setZaiTtsAccountName(e.target.value)}
                       className="h-12"
@@ -3097,7 +3100,7 @@ export function AddAccountDrawer({ open, onOpenChange, onSuccess }: AddAccountDr
 
                   <div className="space-y-3">
                     <Label htmlFor="zai-tts-voice-id" className="text-base font-semibold">
-                      音色ID
+                      {t('voiceId')}
                     </Label>
                     <Input
                       id="zai-tts-voice-id"
@@ -3107,7 +3110,7 @@ export function AddAccountDrawer({ open, onOpenChange, onSuccess }: AddAccountDr
                       className="font-mono text-sm h-12"
                     />
                     <p className="text-sm text-muted-foreground">
-                      默认使用系统自带音色：system_001
+                      {t('defaultVoiceHint')}
                     </p>
                   </div>
                 </>
@@ -3115,11 +3118,11 @@ export function AddAccountDrawer({ open, onOpenChange, onSuccess }: AddAccountDr
                 <>
                   <div className="space-y-3">
                     <Label htmlFor="zai-image-account-name" className="text-base font-semibold">
-                      账号名称（可选）
+                      {t('accountNameOptional')}
                     </Label>
                     <Input
                       id="zai-image-account-name"
-                      placeholder="给这个账号起个名字（可不填）"
+                      placeholder={t('accountNamePlaceholder')}
                       value={zaiImageAccountName}
                       onChange={(e) => setZaiImageAccountName(e.target.value)}
                       className="h-12"
@@ -3138,7 +3141,7 @@ export function AddAccountDrawer({ open, onOpenChange, onSuccess }: AddAccountDr
                       className="font-mono text-sm h-12"
                     />
                     <p className="text-sm text-muted-foreground">
-                      来自 image.z.ai 的 Cookie session
+                      {t('zaiImageCookieDesc')}
                     </p>
                   </div>
                 </>
@@ -3146,17 +3149,17 @@ export function AddAccountDrawer({ open, onOpenChange, onSuccess }: AddAccountDr
                 <>
                   <div className="space-y-3">
                     <Label htmlFor="codex-account-name" className="text-base font-semibold">
-                      账号名称（可选）
+                      {t('accountNameOptional')}
                     </Label>
                     <Input
                       id="codex-account-name"
-                      placeholder="给这个账号起个名字（可不填）"
+                      placeholder={t('accountNamePlaceholder')}
                       value={codexAccountName}
                       onChange={(e) => setCodexAccountName(e.target.value)}
                       className="h-12"
                     />
                     <p className="text-sm text-muted-foreground">
-                      留空会自动命名：邮箱前三位 + account_id 首段（按 account_id + 邮箱 区分，避免覆盖）
+                      {t('autoNamingHint')}
                     </p>
                   </div>
 
@@ -3164,9 +3167,9 @@ export function AddAccountDrawer({ open, onOpenChange, onSuccess }: AddAccountDr
                     <>
                       <div className="p-4 bg-yellow-500/10 border border-yellow-500/20 rounded-lg">
                         <p className="text-xs text-yellow-600 dark:text-yellow-400">
-                          <strong>提示</strong>
+                          <strong>{t('tip')}</strong>
                           <br />
-                          凭证包含敏感 token，请只在可信环境中粘贴，并避免截图/外发。
+                          {t('sensitiveCredentialTip')}
                         </p>
                       </div>
                       <div className="space-y-3">
@@ -3174,11 +3177,11 @@ export function AddAccountDrawer({ open, onOpenChange, onSuccess }: AddAccountDr
                           credential_json
                         </Label>
                         <p className="text-sm text-muted-foreground">
-                          支持批量：粘贴 JSON 数组（例如 <span className="font-mono">{'[{...},{...}]'}</span>）
+                          {t('batchSupportHint')}
                         </p>
                         <Textarea
                           id="codex-credential-json"
-                          placeholder="在此粘贴 CLIProxyAPI / Codex CLI 导出的 codex-*.json 内容（支持对象/数组）"
+                          placeholder={t('codexJsonPlaceholder')}
                           value={codexCredentialJson}
                           onChange={(e) => setCodexCredentialJson(e.target.value)}
                           className="font-mono text-sm min-h-[220px]"
@@ -3188,26 +3191,26 @@ export function AddAccountDrawer({ open, onOpenChange, onSuccess }: AddAccountDr
                   ) : (
                     <>
                       <div className="space-y-3">
-                        <Label className="text-base font-semibold">OAuth 授权</Label>
+                        <Label className="text-base font-semibold">{t('oauthAuth')}</Label>
                         <p className="text-sm text-muted-foreground">
-                          点击生成授权链接并打开。登录成功后会跳转到 <span className="font-mono">http://localhost:1455/auth/callback</span>；如果提示无法访问，直接复制地址栏里的 callback URL，粘贴到下方提交即可完成落库。
+                          {t('codexAuthInstructions')} <span className="font-mono">http://localhost:1455/auth/callback</span>
                         </p>
                       </div>
 
                       <div className="p-4 bg-yellow-500/10 border border-yellow-500/20 rounded-lg">
                         <p className="text-xs text-yellow-600 dark:text-yellow-400">
-                          <strong>提示</strong>
+                          <strong>{t('tip')}</strong>
                           <br />
-                          state 有效期约 10 分钟，过期请重新生成链接。
+                          {t('stateExpiryTip')}
                         </p>
                       </div>
 
                       <div className="space-y-3">
-                        <Label className="text-base font-semibold">授权操作</Label>
+                        <Label className="text-base font-semibold">{t('authActions')}</Label>
 
                         <div className="flex gap-2">
                           <StatefulButton onClick={handleStartCodexOAuth} className="flex-1 cursor-pointer">
-                            {oauthUrl ? '重新生成并打开' : '生成并打开授权页面'}
+                            {oauthUrl ? t('regenerateAndOpen') : t('generateAndOpen')}
                           </StatefulButton>
 
                           <Button
@@ -3217,7 +3220,7 @@ export function AddAccountDrawer({ open, onOpenChange, onSuccess }: AddAccountDr
                             disabled={!oauthUrl}
                           >
                             <IconExternalLink className="size-4 mr-2" />
-                            打开
+                            {t('open')}
                           </Button>
 
                           <Button
@@ -3225,8 +3228,8 @@ export function AddAccountDrawer({ open, onOpenChange, onSuccess }: AddAccountDr
                               if (oauthUrl) {
                                 navigator.clipboard.writeText(oauthUrl);
                                 toasterRef.current?.show({
-                                  title: '复制成功',
-                                  message: '授权链接已复制到剪贴板',
+                                  title: tc('copySuccess'),
+                                  message: t('authUrlCopied'),
                                   variant: 'success',
                                   position: 'top-right',
                                 });
@@ -3237,13 +3240,13 @@ export function AddAccountDrawer({ open, onOpenChange, onSuccess }: AddAccountDr
                             disabled={!oauthUrl}
                           >
                             <IconCopy className="size-4 mr-2" />
-                            复制
+                            {t('copy')}
                           </Button>
                         </div>
 
                         {oauthState && (
                           <p className="text-xs text-muted-foreground">
-                            state：<span className="font-mono">{oauthState}</span>
+                            state: <span className="font-mono">{oauthState}</span>
                           </p>
                         )}
                       </div>
@@ -3254,7 +3257,7 @@ export function AddAccountDrawer({ open, onOpenChange, onSuccess }: AddAccountDr
                         </Label>
                         <Input
                           id="codex-callback-url"
-                          placeholder="粘贴 http://localhost:1455/auth/callback?code=...&state=..."
+                          placeholder={t('callbackUrlPlaceholder')}
                           value={callbackUrl}
                           onChange={(e) => setCallbackUrl(e.target.value)}
                           className="font-mono text-sm h-12"
@@ -3269,9 +3272,9 @@ export function AddAccountDrawer({ open, onOpenChange, onSuccess }: AddAccountDr
                     <>
                       <div className="p-4 bg-yellow-500/10 border border-yellow-500/20 rounded-lg">
                         <p className="text-xs text-yellow-600 dark:text-yellow-400">
-                          <strong>提示</strong>
+                          <strong>{t('tip')}</strong>
                           <br />
-                          凭证包含敏感 token，请只在可信环境中粘贴，并避免截图/外发。
+                          {t('sensitiveCredentialTip')}
                         </p>
                       </div>
                       <div className="space-y-3">
@@ -3279,11 +3282,11 @@ export function AddAccountDrawer({ open, onOpenChange, onSuccess }: AddAccountDr
                           credential_json
                         </Label>
                         <p className="text-sm text-muted-foreground">
-                          支持批量：粘贴 JSON 数组（例如 <span className="font-mono">{'[{...},{...}]'}</span>）
+                          {t('batchSupportHint')}
                         </p>
                         <Textarea
                           id="gemini-cli-credential-json"
-                          placeholder="在此粘贴 GeminiCLI 导出的 credential.json 内容（支持对象/数组）"
+                          placeholder={t('geminiJsonPlaceholder')}
                           value={geminiCliCredentialJson}
                           onChange={(e) => setGeminiCliCredentialJson(e.target.value)}
                           className="font-mono text-sm min-h-[220px]"
@@ -3293,26 +3296,26 @@ export function AddAccountDrawer({ open, onOpenChange, onSuccess }: AddAccountDr
                   ) : (
                     <>
                       <div className="space-y-3">
-                        <Label className="text-base font-semibold">OAuth 授权</Label>
+                        <Label className="text-base font-semibold">{t('oauthAuth')}</Label>
                         <p className="text-sm text-muted-foreground">
-                          点击生成授权链接并打开。登录成功后会跳转到 <span className="font-mono">http://localhost:1455/auth/callback</span>；如果提示无法访问，直接复制地址栏里的 callback URL，粘贴到下方提交即可完成落库。
+                          {t('codexAuthInstructions')} <span className="font-mono">http://localhost:1455/auth/callback</span>
                         </p>
                       </div>
 
                       <div className="p-4 bg-yellow-500/10 border border-yellow-500/20 rounded-lg">
                         <p className="text-xs text-yellow-600 dark:text-yellow-400">
-                          <strong>提示</strong>
+                          <strong>{t('tip')}</strong>
                           <br />
-                          state 有效期约 10 分钟，过期请重新生成链接。
+                          {t('stateExpiryTip')}
                         </p>
                       </div>
 
                       <div className="space-y-3">
-                        <Label className="text-base font-semibold">授权操作</Label>
+                        <Label className="text-base font-semibold">{t('authActions')}</Label>
 
                         <div className="flex gap-2">
                           <StatefulButton onClick={handleStartGeminiCliOAuth} className="flex-1 cursor-pointer">
-                            {oauthUrl ? '重新生成并打开' : '生成并打开授权页面'}
+                            {oauthUrl ? t('regenerateAndOpen') : t('generateAndOpen')}
                           </StatefulButton>
 
                           <Button
@@ -3322,7 +3325,7 @@ export function AddAccountDrawer({ open, onOpenChange, onSuccess }: AddAccountDr
                             disabled={!oauthUrl}
                           >
                             <IconExternalLink className="size-4 mr-2" />
-                            打开
+                            {t('open')}
                           </Button>
 
                           <Button
@@ -3330,8 +3333,8 @@ export function AddAccountDrawer({ open, onOpenChange, onSuccess }: AddAccountDr
                               if (oauthUrl) {
                                 navigator.clipboard.writeText(oauthUrl);
                                 toasterRef.current?.show({
-                                  title: '复制成功',
-                                  message: '授权链接已复制到剪贴板',
+                                  title: tc('copySuccess'),
+                                  message: t('authUrlCopied'),
                                   variant: 'success',
                                   position: 'top-right',
                                 });
@@ -3342,13 +3345,13 @@ export function AddAccountDrawer({ open, onOpenChange, onSuccess }: AddAccountDr
                             disabled={!oauthUrl}
                           >
                             <IconCopy className="size-4 mr-2" />
-                            复制
+                            {t('copy')}
                           </Button>
                         </div>
 
                         {oauthState && (
                           <p className="text-xs text-muted-foreground">
-                            state：<span className="font-mono">{oauthState}</span>
+                            state: <span className="font-mono">{oauthState}</span>
                           </p>
                         )}
                       </div>
@@ -3359,7 +3362,7 @@ export function AddAccountDrawer({ open, onOpenChange, onSuccess }: AddAccountDr
                         </Label>
                         <Input
                           id="gemini-cli-callback-url"
-                          placeholder="粘贴 http://localhost:1455/auth/callback?code=...&state=..."
+                          placeholder={t('callbackUrlPlaceholder')}
                           value={callbackUrl}
                           onChange={(e) => setCallbackUrl(e.target.value)}
                           className="font-mono text-sm h-12"
@@ -3372,11 +3375,11 @@ export function AddAccountDrawer({ open, onOpenChange, onSuccess }: AddAccountDr
                 <>
                   <div className="space-y-3">
                     <Label htmlFor="qwen-account-name" className="text-base font-semibold">
-                      账号名称（可选）
+                      {t('accountNameOptional')}
                     </Label>
                     <Input
                       id="qwen-account-name"
-                      placeholder="给这个账号起个名字（可不填）"
+                      placeholder={t('accountNamePlaceholder')}
                       value={qwenAccountName}
                       onChange={(e) => setQwenAccountName(e.target.value)}
                       className="h-12"
@@ -3387,9 +3390,9 @@ export function AddAccountDrawer({ open, onOpenChange, onSuccess }: AddAccountDr
                     <>
                       <div className="p-4 bg-yellow-500/10 border border-yellow-500/20 rounded-lg">
                         <p className="text-xs text-yellow-600 dark:text-yellow-400">
-                          <strong>提示</strong>
+                          <strong>{t('tip')}</strong>
                           <br />
-                          凭证包含敏感 token，请只在可信环境中粘贴，并避免截图/外发。
+                          {t('sensitiveCredentialTip')}
                         </p>
                       </div>
                       <div className="space-y-3">
@@ -3398,7 +3401,7 @@ export function AddAccountDrawer({ open, onOpenChange, onSuccess }: AddAccountDr
                         </Label>
                         <Textarea
                           id="qwen-credential-json"
-                          placeholder="在此粘贴 QwenCli 导出的 JSON"
+                          placeholder={t('qwenJsonPlaceholder')}
                           value={qwenCredentialJson}
                           onChange={(e) => setQwenCredentialJson(e.target.value)}
                           className="font-mono text-sm min-h-[220px]"
@@ -3408,22 +3411,22 @@ export function AddAccountDrawer({ open, onOpenChange, onSuccess }: AddAccountDr
                   ) : (
                     <>
                       <div className="space-y-3">
-                        <Label className="text-base font-semibold">OAuth 授权</Label>
+                        <Label className="text-base font-semibold">{t('oauthAuth')}</Label>
                         <p className="text-sm text-muted-foreground">
-                          点击生成授权链接后，在打开的页面完成授权；系统会自动轮询并写入账号。
+                          {t('qwenAuthInstructions')}
                         </p>
                       </div>
 
                       <div className="p-4 bg-yellow-500/10 border border-yellow-500/20 rounded-lg">
                         <p className="text-xs text-yellow-600 dark:text-yellow-400">
-                          <strong>提示</strong>
+                          <strong>{t('tip')}</strong>
                           <br />
-                          授权成功后不会在页面展示 token，服务端会安全保存并用于模型调用。
+                          {t('tokenSavedSecurely')}
                         </p>
                       </div>
 
                       <div className="space-y-3">
-                        <Label className="text-base font-semibold">授权操作</Label>
+                        <Label className="text-base font-semibold">{t('authActions')}</Label>
 
                         <div className="flex gap-2">
                           <StatefulButton
@@ -3431,7 +3434,7 @@ export function AddAccountDrawer({ open, onOpenChange, onSuccess }: AddAccountDr
                             disabled={isWaitingAuth && countdown > 0}
                             className="flex-1 cursor-pointer"
                           >
-                            {oauthUrl ? '重新生成并打开' : '生成并打开授权页面'}
+                            {oauthUrl ? t('regenerateAndOpen') : t('generateAndOpen')}
                           </StatefulButton>
 
                           <Button
@@ -3441,7 +3444,7 @@ export function AddAccountDrawer({ open, onOpenChange, onSuccess }: AddAccountDr
                             disabled={!oauthUrl}
                           >
                             <IconExternalLink className="size-4 mr-2" />
-                            打开
+                            {t('open')}
                           </Button>
 
                           <Button
@@ -3449,8 +3452,8 @@ export function AddAccountDrawer({ open, onOpenChange, onSuccess }: AddAccountDr
                               if (oauthUrl) {
                                 navigator.clipboard.writeText(oauthUrl);
                                 toasterRef.current?.show({
-                                  title: '复制成功',
-                                  message: '授权链接已复制到剪贴板',
+                                  title: tc('copySuccess'),
+                                  message: t('authUrlCopied'),
                                   variant: 'success',
                                   position: 'top-right',
                                 });
@@ -3461,13 +3464,13 @@ export function AddAccountDrawer({ open, onOpenChange, onSuccess }: AddAccountDr
                             disabled={!oauthUrl}
                           >
                             <IconCopy className="size-4 mr-2" />
-                            复制
+                            {t('copy')}
                           </Button>
                         </div>
 
                         {isWaitingAuth && countdown > 0 && (
                           <p className="text-sm text-muted-foreground">
-                            正在等待授权... 剩余 {formatCountdown(countdown)}
+                            {t('waitingAuth', { time: formatCountdown(countdown) })}
                           </p>
                         )}
                       </div>
@@ -3477,9 +3480,9 @@ export function AddAccountDrawer({ open, onOpenChange, onSuccess }: AddAccountDr
               ) : platform === 'antigravity' && loginMethod === 'refresh_token' ? (
                 <>
                   <div className="space-y-3">
-                    <Label className="text-base font-semibold">Refresh Token 导入</Label>
+                    <Label className="text-base font-semibold">{t('refreshTokenImportLabel')}</Label>
                     <p className="text-sm text-muted-foreground">
-                      粘贴 refresh_token 后，服务端会校验并自动拉取账号信息与配额。
+                      {t('refreshTokenInstructions')}
                     </p>
                   </div>
 
@@ -3489,7 +3492,7 @@ export function AddAccountDrawer({ open, onOpenChange, onSuccess }: AddAccountDr
                     </Label>
                     <Textarea
                       id="antigravity-refresh-token"
-                      placeholder="在此粘贴 refresh_token"
+                      placeholder={t('refreshTokenPlaceholder')}
                       value={antigravityImportRefreshToken}
                       onChange={(e) => setAntigravityImportRefreshToken(e.target.value)}
                       className="font-mono text-sm [field-sizing:fixed] min-h-[96px] max-h-[180px] overflow-y-auto"
@@ -3499,52 +3502,52 @@ export function AddAccountDrawer({ open, onOpenChange, onSuccess }: AddAccountDr
               ) : platform === 'kiro' && kiroProvider === 'aws_idc' && kiroAwsIdcMethod === 'device_code' ? (
                 <>
                   <div className="space-y-3">
-                    <Label className="text-base font-semibold">AWS-IMA（Builder ID）设备码授权</Label>
+                    <Label className="text-base font-semibold">{t('awsIdcDeviceAuth')}</Label>
                     <p className="text-sm text-muted-foreground">
-                      生成设备码后在打开的页面完成授权；系统会自动轮询直到成功。
+                      {t('awsIdcDeviceInstructions')}
                     </p>
                   </div>
 
                   <div className="p-4 bg-yellow-500/10 border border-yellow-500/20 rounded-lg">
                     <p className="text-xs text-yellow-600 dark:text-yellow-400">
-                      <strong>提示</strong>
+                      <strong>{t('tip')}</strong>
                       <br />
-                      token 不会回传到前端；服务端仅在短 TTL 状态中暂存并安全落库。
+                      {t('tokenNotReturnedTip')}
                     </p>
                   </div>
 
                   <div className="p-4 bg-muted/30 border border-border rounded-lg">
                     <p className="text-xs text-muted-foreground">
-                      账号名称将自动使用邮箱（服务端校验通过后填充），无需手动填写。
+                      {t('autoNameFromEmail')}
                     </p>
                   </div>
 
                   <div className="space-y-3">
                     <Label htmlFor="kiro-aws-idc-region" className="text-base font-semibold">
-                      region（默认 us-east-1）
+                      {t('regionLabel')}
                     </Label>
                     <Input
                       id="kiro-aws-idc-region"
-                      placeholder="例如：us-east-1"
+                      placeholder={t('regionPlaceholder')}
                       value={kiroAwsIdcRegion}
                       onChange={(e) => setKiroAwsIdcRegion(e.target.value)}
                       className="h-12 font-mono text-sm"
                       autoComplete="off"
                     />
                     <p className="text-sm text-muted-foreground">
-                      影响 AWS OIDC（SSO/OIDC）认证端点；CodeWhisperer/Q API 默认使用 us-east-1。
+                      {t('regionHint')}
                     </p>
                   </div>
 
                   <div className="space-y-3">
-                    <Label className="text-base font-semibold">授权操作</Label>
+                    <Label className="text-base font-semibold">{t('authActions')}</Label>
                     <div className="flex gap-2">
                       <StatefulButton
                         onClick={handleStartKiroAwsIdcDevice}
                         disabled={isWaitingAuth && countdown > 0}
                         className="flex-1 cursor-pointer"
                       >
-                        {kiroAwsIdcState ? '重新生成并打开' : '生成并打开授权页面'}
+                        {kiroAwsIdcState ? t('regenerateAndOpen') : t('generateAndOpen')}
                       </StatefulButton>
 
                       <Button
@@ -3558,7 +3561,7 @@ export function AddAccountDrawer({ open, onOpenChange, onSuccess }: AddAccountDr
                         disabled={!kiroAwsIdcVerificationUriComplete}
                       >
                         <IconExternalLink className="size-4 mr-2" />
-                        打开
+                        {t('open')}
                       </Button>
 
                       <Button
@@ -3566,8 +3569,8 @@ export function AddAccountDrawer({ open, onOpenChange, onSuccess }: AddAccountDr
                           if (kiroAwsIdcVerificationUriComplete) {
                             navigator.clipboard.writeText(kiroAwsIdcVerificationUriComplete);
                             toasterRef.current?.show({
-                              title: '复制成功',
-                              message: '授权链接已复制到剪贴板',
+                              title: tc('copySuccess'),
+                              message: t('authUrlCopied'),
                               variant: 'success',
                               position: 'top-right',
                             });
@@ -3578,7 +3581,7 @@ export function AddAccountDrawer({ open, onOpenChange, onSuccess }: AddAccountDr
                         disabled={!kiroAwsIdcVerificationUriComplete}
                       >
                         <IconCopy className="size-4 mr-2" />
-                        复制
+                        {t('copy')}
                       </Button>
                     </div>
 
@@ -3592,7 +3595,7 @@ export function AddAccountDrawer({ open, onOpenChange, onSuccess }: AddAccountDr
 
                     {isWaitingAuth && countdown > 0 && (
                       <p className="text-sm text-muted-foreground">
-                        正在等待授权... 剩余 {formatCountdown(countdown)}
+                        {t('waitingAuth', { time: formatCountdown(countdown) })}
                       </p>
                     )}
                   </div>
@@ -3606,8 +3609,8 @@ export function AddAccountDrawer({ open, onOpenChange, onSuccess }: AddAccountDr
                           onClick={() => {
                             navigator.clipboard.writeText(kiroAwsIdcUserCode);
                             toasterRef.current?.show({
-                              title: '复制成功',
-                              message: 'user_code 已复制到剪贴板',
+                              title: tc('copySuccess'),
+                              message: t('userCodeCopied'),
                               variant: 'success',
                               position: 'top-right',
                             });
@@ -3616,12 +3619,12 @@ export function AddAccountDrawer({ open, onOpenChange, onSuccess }: AddAccountDr
                           size="lg"
                         >
                           <IconCopy className="size-4 mr-2" />
-                          复制
+                          {t('copy')}
                         </Button>
                       </div>
                       {kiroAwsIdcVerificationUri && (
                         <p className="text-sm text-muted-foreground">
-                          如果页面没有自动填充，请在 {kiroAwsIdcVerificationUri} 输入上述 code。
+                          {t('enterCodeManually', { uri: kiroAwsIdcVerificationUri })}
                         </p>
                       )}
                     </div>
@@ -3630,7 +3633,7 @@ export function AddAccountDrawer({ open, onOpenChange, onSuccess }: AddAccountDr
                   {kiroAwsIdcStatus === 'completed' && (
                     <div className="p-4 bg-green-500/10 rounded-lg border border-green-500/20">
                       <p className="text-sm text-green-700 dark:text-green-400">
-                        授权已完成，可以点击右下角“完成”结束流程。
+                        {t('authCompletedFinish')}
                       </p>
                       {kiroAwsIdcResult?.account_id && (
                         <p className="text-xs text-muted-foreground mt-2">
@@ -3643,7 +3646,7 @@ export function AddAccountDrawer({ open, onOpenChange, onSuccess }: AddAccountDr
                   {(kiroAwsIdcStatus === 'error' || kiroAwsIdcStatus === 'expired' || countdown === 0) && (
                     <div className="p-4 bg-destructive/10 rounded-lg border border-destructive/20">
                       <p className="text-sm text-destructive text-center">
-                        {kiroAwsIdcMessage || '授权已结束，请返回重新开始'}
+                        {kiroAwsIdcMessage || t('authEndedRestart')}
                       </p>
                     </div>
                   )}
@@ -3651,32 +3654,32 @@ export function AddAccountDrawer({ open, onOpenChange, onSuccess }: AddAccountDr
               ) : platform === 'kiro' && kiroProvider === 'aws_idc' && kiroAwsIdcMethod === 'json_import' ? (
                 <>
                   <div className="space-y-3">
-                    <Label className="text-base font-semibold">JSON 单个/批量导入</Label>
+                    <Label className="text-base font-semibold">{t('jsonBatchImportLabel')}</Label>
                     <p className="text-sm text-muted-foreground">
-                      粘贴 JSON 全文（对象或数组）；支持字段映射；region 未传则走默认值。
+                      {t('awsIdcJsonInstructions')}
                     </p>
                   </div>
 
                   <div className="p-4 bg-muted/30 border border-border rounded-lg">
                     <p className="text-xs text-muted-foreground">
-                      账号名称将自动使用邮箱（服务端校验通过后填充），无需手动填写。
+                      {t('autoNameFromEmail')}
                     </p>
                   </div>
 
                   <div className="space-y-3">
-                    <Label className="text-base font-semibold">字段映射</Label>
+                    <Label className="text-base font-semibold">{t('fieldMapping')}</Label>
 
                     <div className="rounded-lg border overflow-hidden">
                       <table className="w-full text-sm">
                         <thead className="bg-muted/50">
                           <tr>
-                            <th className="text-left p-3 font-medium">需要字段</th>
-                            <th className="text-left p-3 font-medium">你的 JSON 字段名</th>
+                            <th className="text-left p-3 font-medium">{t('requiredField')}</th>
+                            <th className="text-left p-3 font-medium">{t('yourJsonField')}</th>
                           </tr>
                         </thead>
                         <tbody className="divide-y">
                           <tr>
-                            <td className="p-3 font-mono text-xs">refresh_token（必填）</td>
+                            <td className="p-3 font-mono text-xs">refresh_token ({t('required')})</td>
                             <td className="p-3">
                               <Input
                                 value={kiroAwsIdcJsonFieldMap.refresh_token}
@@ -3686,7 +3689,7 @@ export function AddAccountDrawer({ open, onOpenChange, onSuccess }: AddAccountDr
                                     refresh_token: e.target.value,
                                   }))
                                 }
-                                placeholder="例如 rt / refreshToken / refresh_token"
+                                placeholder={t('fieldMappingPlaceholder', { example: 'rt / refreshToken / refresh_token' })}
                                 className="h-10 font-mono text-xs"
                                 autoComplete="off"
                               />
@@ -3694,7 +3697,7 @@ export function AddAccountDrawer({ open, onOpenChange, onSuccess }: AddAccountDr
                           </tr>
 
                           <tr>
-                            <td className="p-3 font-mono text-xs">client_id（必填）</td>
+                            <td className="p-3 font-mono text-xs">client_id ({t('required')})</td>
                             <td className="p-3">
                               <Input
                                 value={kiroAwsIdcJsonFieldMap.client_id}
@@ -3704,7 +3707,7 @@ export function AddAccountDrawer({ open, onOpenChange, onSuccess }: AddAccountDr
                                     client_id: e.target.value,
                                   }))
                                 }
-                                placeholder="例如 cid / clientId / client_id"
+                                placeholder={t('fieldMappingPlaceholder', { example: 'cid / clientId / client_id' })}
                                 className="h-10 font-mono text-xs"
                                 autoComplete="off"
                               />
@@ -3712,7 +3715,7 @@ export function AddAccountDrawer({ open, onOpenChange, onSuccess }: AddAccountDr
                           </tr>
 
                           <tr>
-                            <td className="p-3 font-mono text-xs">client_secret（必填）</td>
+                            <td className="p-3 font-mono text-xs">client_secret ({t('required')})</td>
                             <td className="p-3">
                               <Input
                                 value={kiroAwsIdcJsonFieldMap.client_secret}
@@ -3722,7 +3725,7 @@ export function AddAccountDrawer({ open, onOpenChange, onSuccess }: AddAccountDr
                                     client_secret: e.target.value,
                                   }))
                                 }
-                                placeholder="例如 csecret / clientSecret / client_secret"
+                                placeholder={t('fieldMappingPlaceholder', { example: 'csecret / clientSecret / client_secret' })}
                                 className="h-10 font-mono text-xs"
                                 autoComplete="off"
                               />
@@ -3730,7 +3733,7 @@ export function AddAccountDrawer({ open, onOpenChange, onSuccess }: AddAccountDr
                           </tr>
 
                           <tr>
-                            <td className="p-3 font-mono text-xs">region（可选）</td>
+                            <td className="p-3 font-mono text-xs">region ({t('optional')})</td>
                             <td className="p-3">
                               <Input
                                 value={kiroAwsIdcJsonFieldMap.region}
@@ -3740,7 +3743,7 @@ export function AddAccountDrawer({ open, onOpenChange, onSuccess }: AddAccountDr
                                     region: e.target.value,
                                   }))
                                 }
-                                placeholder="例如 region-id / region / awsRegion"
+                                placeholder={t('fieldMappingPlaceholder', { example: 'region-id / region / awsRegion' })}
                                 className="h-10 font-mono text-xs"
                                 autoComplete="off"
                               />
@@ -3751,46 +3754,46 @@ export function AddAccountDrawer({ open, onOpenChange, onSuccess }: AddAccountDr
                     </div>
 
                     <p className="text-xs text-muted-foreground">
-                      留空则自动识别常见字段名；多个字段名可用英文逗号分隔。
+                      {t('fieldMappingHint')}
                     </p>
                   </div>
 
                   <div className="space-y-3">
                     <Label htmlFor="kiro-aws-idc-region" className="text-base font-semibold">
-                      默认 region（默认 us-east-1）
+                      {t('defaultRegionLabel')}
                     </Label>
                     <Input
                       id="kiro-aws-idc-region"
-                      placeholder="例如：us-east-1"
+                      placeholder={t('regionPlaceholder')}
                       value={kiroAwsIdcRegion}
                       onChange={(e) => setKiroAwsIdcRegion(e.target.value)}
                       className="h-12 font-mono text-sm"
                       autoComplete="off"
                     />
                     <p className="text-sm text-muted-foreground">
-                      当 JSON 中没有 region（或字段映射为空）时，使用此默认值；留空则走服务端默认值。
+                      {t('defaultRegionHint')}
                     </p>
                   </div>
 
                   <div className="space-y-3">
                     <Label htmlFor="kiro-aws-idc-json-text" className="text-base font-semibold">
-                      JSON 全文
+                      {t('jsonFullText')}
                     </Label>
                     <Textarea
                       id="kiro-aws-idc-json-text"
-                      placeholder='示例：[{"region-id":"us-east-1","cid":"xxx","csecret":"xxxx","rt":"xxxx"}]'
+                      placeholder={t('awsIdcJsonPlaceholder')}
                       value={kiroAwsIdcJsonText}
                       onChange={(e) => setKiroAwsIdcJsonText(e.target.value)}
                       className="font-mono text-sm [field-sizing:fixed] min-h-[180px] max-h-[360px] overflow-y-auto"
                     />
                     <p className="text-xs text-muted-foreground">
-                      支持单个对象 {} 或数组 []；也支持多个对象用逗号分隔（会自动补成数组）。
+                      {t('jsonFormatHint')}
                     </p>
                   </div>
 
                   {kiroAwsIdcJsonResults.length > 0 && (
                     <div className="space-y-3">
-                      <Label className="text-base font-semibold">导入清单</Label>
+                      <Label className="text-base font-semibold">{t('importList')}</Label>
                       <div className="space-y-2">
                         {kiroAwsIdcJsonResults.map((r) => (
                           <div
@@ -3803,7 +3806,7 @@ export function AddAccountDrawer({ open, onOpenChange, onSuccess }: AddAccountDr
                                   #{r.index}
                                 </span>
                                 <span className={r.accountName ? '' : 'text-muted-foreground'}>
-                                  {r.accountName || '（未获取邮箱）'}
+                                  {r.accountName || t('emailNotObtained')}
                                 </span>
                               </p>
                               {r.message && (
@@ -3820,10 +3823,10 @@ export function AddAccountDrawer({ open, onOpenChange, onSuccess }: AddAccountDr
                               }
                             >
                               {r.status === 'success'
-                                ? '成功'
+                                ? t('success')
                                 : r.status === 'error'
-                                ? '失败'
-                                : '处理中'}
+                                ? t('failed')
+                                : t('processing')}
                             </Badge>
                           </div>
                         ))}
@@ -3834,51 +3837,51 @@ export function AddAccountDrawer({ open, onOpenChange, onSuccess }: AddAccountDr
               ) : platform === 'kiro' && kiroProvider === 'aws_idc' && kiroAwsIdcMethod === 'manual_import' ? (
                 <>
                   <div className="space-y-3">
-                    <Label className="text-base font-semibold">单个账户导入</Label>
+                    <Label className="text-base font-semibold">{t('singleImportLabel')}</Label>
                     <p className="text-sm text-muted-foreground">
-                      提供 refresh_token + client_id + client_secret；服务端不会回传 token。
+                      {t('singleImportInstructions')}
                     </p>
                   </div>
 
                   <div className="p-4 bg-yellow-500/10 border border-yellow-500/20 rounded-lg">
                     <p className="text-xs text-yellow-600 dark:text-yellow-400">
-                      <strong>提示</strong>
+                      <strong>{t('tip')}</strong>
                       <br />
-                      refresh_token / client_secret 属于敏感信息，请只在可信环境中粘贴，并避免截图/外发。
+                      {t('sensitiveTokenTip')}
                       <br />
                       <br />
-                      <strong>从 AWS SSO 缓存提取参数</strong>
+                      <strong>{t('awsSsoCacheTitle')}</strong>
                       <br />
-                      1. 前往 <span className="font-mono">~/.aws/sso/cache</span>（Windows：<span className="font-mono">%USERPROFILE%\.aws\sso\cache</span>）
+                      {t('awsSsoCacheStep1')} <span className="font-mono">~/.aws/sso/cache</span> (Windows: <span className="font-mono">%USERPROFILE%\.aws\sso\cache</span>)
                       <br />
-                      2. 打开目录下最近更新的两个 JSON 文件
+                      {t('awsSsoCacheStep2')}
                       <br />
-                      3. 在 JSON 中搜索 <span className="font-mono">refreshToken</span> / <span className="font-mono">clientId</span> / <span className="font-mono">clientSecret</span>
+                      {t('awsSsoCacheStep3')} <span className="font-mono">refreshToken</span> / <span className="font-mono">clientId</span> / <span className="font-mono">clientSecret</span>
                       <br />
-                      4. 将其值分别填写到下方的 <span className="font-mono">refresh_token</span> / <span className="font-mono">client_id</span> / <span className="font-mono">client_secret</span>
+                      {t('awsSsoCacheStep4')} <span className="font-mono">refresh_token</span> / <span className="font-mono">client_id</span> / <span className="font-mono">client_secret</span>
                     </p>
                   </div>
 
                   <div className="p-4 bg-muted/30 border border-border rounded-lg">
                     <p className="text-xs text-muted-foreground">
-                      账号名称将自动使用邮箱（服务端校验通过后填充），无需手动填写。
+                      {t('autoNameFromEmail')}
                     </p>
                   </div>
 
                   <div className="space-y-3">
                     <Label htmlFor="kiro-aws-idc-region" className="text-base font-semibold">
-                      region（默认 us-east-1）
+                      {t('regionLabel')}
                     </Label>
                     <Input
                       id="kiro-aws-idc-region"
-                      placeholder="例如：us-east-1"
+                      placeholder={t('regionPlaceholder')}
                       value={kiroAwsIdcRegion}
                       onChange={(e) => setKiroAwsIdcRegion(e.target.value)}
                       className="h-12 font-mono text-sm"
                       autoComplete="off"
                     />
                     <p className="text-sm text-muted-foreground">
-                      影响 AWS OIDC（SSO/OIDC）认证端点；CodeWhisperer/Q API 默认使用 us-east-1。
+                      {t('regionHint')}
                     </p>
                   </div>
 
@@ -3889,7 +3892,7 @@ export function AddAccountDrawer({ open, onOpenChange, onSuccess }: AddAccountDr
                       </Label>
                       <Input
                         id="kiro-client-id"
-                        placeholder="请输入 client_id"
+                        placeholder={t('clientIdPlaceholder')}
                         value={kiroImportClientId}
                         onChange={(e) => setKiroImportClientId(e.target.value)}
                         className="h-12 font-mono text-sm"
@@ -3903,7 +3906,7 @@ export function AddAccountDrawer({ open, onOpenChange, onSuccess }: AddAccountDr
                       </Label>
                       <Input
                         id="kiro-client-secret"
-                        placeholder="请输入 client_secret"
+                        placeholder={t('clientSecretPlaceholder')}
                         value={kiroImportClientSecret}
                         onChange={(e) => setKiroImportClientSecret(e.target.value)}
                         className="h-12 font-mono text-sm"
@@ -3915,18 +3918,18 @@ export function AddAccountDrawer({ open, onOpenChange, onSuccess }: AddAccountDr
 
                   <div className="space-y-3">
                     <Label htmlFor="kiro-aws-idc-user-id" className="text-base font-semibold">
-                      user_id（可选）
+                      user_id ({t('optional')})
                     </Label>
                     <Input
                       id="kiro-aws-idc-user-id"
-                      placeholder="当服务端提示无法解析 userid 时填写"
+                      placeholder={t('userIdPlaceholder')}
                       value={kiroAwsIdcUserId}
                       onChange={(e) => setKiroAwsIdcUserId(e.target.value)}
                       className="h-12 font-mono text-sm"
                       autoComplete="off"
                     />
                     <p className="text-sm text-muted-foreground">
-                      仅在服务端提示 “无法从 token 解析 userid，请在请求体中手动提供 userid” 时需要填写。
+                      {t('userIdHint')}
                     </p>
                   </div>
 
@@ -3936,7 +3939,7 @@ export function AddAccountDrawer({ open, onOpenChange, onSuccess }: AddAccountDr
                     </Label>
                     <Textarea
                       id="kiro-refresh-token"
-                      placeholder="在此粘贴 refresh_token"
+                      placeholder={t('refreshTokenPlaceholder')}
                       value={kiroImportRefreshToken}
                       onChange={(e) => setKiroImportRefreshToken(e.target.value)}
                       className="font-mono text-sm [field-sizing:fixed] min-h-[80px] max-h-[160px] overflow-y-auto"
@@ -3946,25 +3949,25 @@ export function AddAccountDrawer({ open, onOpenChange, onSuccess }: AddAccountDr
               ) : platform === 'kiro' && kiroProvider === 'social' && kiroLoginMethod === 'oauth' ? (
                 <>
                   <div className="space-y-3">
-                    <Label className="text-base font-semibold">OAuth 授权</Label>
+                    <Label className="text-base font-semibold">{t('oauthAuth')}</Label>
                     <p className="text-sm text-muted-foreground">
-                      点击生成并打开授权页面后完成登录；浏览器会跳转到 kiro:// 回调，由 AntiHook 转发到服务端并自动落库。
+                      {t('kiroOAuthInstructions')}
                     </p>
                   </div>
 
                   <div className="p-4 bg-yellow-500/10 border border-yellow-500/20 rounded-lg">
                     <p className="text-xs text-yellow-600 dark:text-yellow-400">
-                      <strong>提示</strong>
+                      <strong>{t('tip')}</strong>
                       <br />
-                      未安装 AntiHook 时，kiro:// 回调不会被转发，状态会一直停留在等待中。
+                      {t('antiHookNotInstalledTip')}
                     </p>
                   </div>
 
                   <div className="p-4 bg-muted/30 border border-border rounded-lg space-y-3">
                     <div className="space-y-1">
-                      <p className="text-sm font-medium">AntiHook 配置</p>
+                      <p className="text-sm font-medium">{t('antiHookConfig')}</p>
                       <p className="text-xs text-muted-foreground">
-                        AntiHook 首次运行会提示配置 <span className="font-mono">KIRO_SERVER_URL</span>（建议填当前站点地址）。
+                        {t('antiHookConfigDesc')} <span className="font-mono">KIRO_SERVER_URL</span>
                       </p>
                     </div>
 
@@ -3973,15 +3976,15 @@ export function AddAccountDrawer({ open, onOpenChange, onSuccess }: AddAccountDr
                         value={currentOrigin}
                         readOnly
                         className="font-mono text-xs h-10"
-                        placeholder="当前站点地址"
+                        placeholder={t('currentSiteUrl')}
                       />
                       <Button
                         onClick={() => {
                           if (!currentOrigin) return;
                           navigator.clipboard.writeText(currentOrigin);
                           toasterRef.current?.show({
-                            title: '复制成功',
-                            message: 'KIRO_SERVER_URL 已复制到剪贴板',
+                            title: tc('copySuccess'),
+                            message: t('serverUrlCopied'),
                             variant: 'success',
                             position: 'top-right',
                           });
@@ -3991,18 +3994,18 @@ export function AddAccountDrawer({ open, onOpenChange, onSuccess }: AddAccountDr
                         disabled={!currentOrigin}
                       >
                         <IconCopy className="size-4 mr-2" />
-                        复制
+                        {t('copy')}
                       </Button>
                     </div>
 
                     <div className="space-y-2">
-                      <p className="text-sm font-medium">下载 AntiHook</p>
+                      <p className="text-sm font-medium">{t('downloadAntiHook')}</p>
 
                       {recommendedAntiHookUrl ? (
                         <div className="flex flex-wrap gap-2">
                           <Button asChild size="lg" className="flex-1 cursor-pointer min-w-[160px]">
                             <a href={recommendedAntiHookUrl} download>
-                              下载（推荐：{recommendedAntiHook?.label}）
+                              {t('downloadRecommended', { label: recommendedAntiHook?.label ?? '' })}
                             </a>
                           </Button>
 
@@ -4011,12 +4014,12 @@ export function AddAccountDrawer({ open, onOpenChange, onSuccess }: AddAccountDr
                             variant="outline"
                             size="lg"
                           >
-                            {showAntiHookDownloads ? '收起版本列表' : '选择其他版本'}
+                            {showAntiHookDownloads ? t('collapseVersions') : t('selectOtherVersions')}
                           </Button>
                         </div>
                       ) : (
                         <Button onClick={() => setShowAntiHookDownloads(true)} variant="outline" size="lg">
-                          选择版本下载
+                          {t('selectVersionDownload')}
                         </Button>
                       )}
 
@@ -4046,7 +4049,7 @@ export function AddAccountDrawer({ open, onOpenChange, onSuccess }: AddAccountDr
                   </div>
 
                   <div className="space-y-3">
-                    <Label className="text-base font-semibold">授权操作</Label>
+                    <Label className="text-base font-semibold">{t('authActions')}</Label>
 
                     <div className="flex flex-wrap gap-2">
                       <StatefulButton
@@ -4054,7 +4057,7 @@ export function AddAccountDrawer({ open, onOpenChange, onSuccess }: AddAccountDr
                         disabled={isWaitingAuth && countdown > 0}
                         className="flex-1 cursor-pointer min-w-[140px]"
                       >
-                        {oauthUrl ? '重新生成（Google）' : '生成并打开（Google）'}
+                        {oauthUrl ? t('regenerateGoogle') : t('generateGoogle')}
                       </StatefulButton>
 
                       <StatefulButton
@@ -4062,7 +4065,7 @@ export function AddAccountDrawer({ open, onOpenChange, onSuccess }: AddAccountDr
                         disabled={isWaitingAuth && countdown > 0}
                         className="flex-1 cursor-pointer min-w-[140px]"
                       >
-                        {oauthUrl ? '重新生成（GitHub）' : '生成并打开（GitHub）'}
+                        {oauthUrl ? t('regenerateGithub') : t('generateGithub')}
                       </StatefulButton>
 
                       <Button
@@ -4072,7 +4075,7 @@ export function AddAccountDrawer({ open, onOpenChange, onSuccess }: AddAccountDr
                         disabled={!oauthUrl}
                       >
                         <IconExternalLink className="size-4 mr-2" />
-                        打开
+                        {t('open')}
                       </Button>
 
                       <Button
@@ -4080,8 +4083,8 @@ export function AddAccountDrawer({ open, onOpenChange, onSuccess }: AddAccountDr
                           if (oauthUrl) {
                             navigator.clipboard.writeText(oauthUrl);
                             toasterRef.current?.show({
-                              title: '复制成功',
-                              message: '授权链接已复制到剪贴板',
+                              title: tc('copySuccess'),
+                              message: t('authUrlCopied'),
                               variant: 'success',
                               position: 'top-right',
                             });
@@ -4092,7 +4095,7 @@ export function AddAccountDrawer({ open, onOpenChange, onSuccess }: AddAccountDr
                         disabled={!oauthUrl}
                       >
                         <IconCopy className="size-4 mr-2" />
-                        复制
+                        {t('copy')}
                       </Button>
                     </div>
 
@@ -4106,7 +4109,7 @@ export function AddAccountDrawer({ open, onOpenChange, onSuccess }: AddAccountDr
 
                     {isWaitingAuth && countdown > 0 && (
                       <p className="text-sm text-muted-foreground">
-                        正在等待授权... 剩余 {formatCountdown(countdown)}
+                        {t('waitingAuth', { time: formatCountdown(countdown) })}
                       </p>
                     )}
                   </div>
@@ -4114,17 +4117,17 @@ export function AddAccountDrawer({ open, onOpenChange, onSuccess }: AddAccountDr
               ) : platform === 'kiro' && kiroProvider === 'social' && kiroLoginMethod === 'refresh_token' ? (
                 <>
                   <div className="space-y-3">
-                    <Label className="text-base font-semibold">Refresh Token 导入</Label>
+                    <Label className="text-base font-semibold">{t('refreshTokenImportLabel')}</Label>
                     <p className="text-sm text-muted-foreground">
-                      粘贴 refresh_token 后，服务端会校验并自动拉取账号信息。
+                      {t('kiroRefreshTokenInstructions')}
                     </p>
                   </div>
 
                   <div className="p-4 bg-yellow-500/10 border border-yellow-500/20 rounded-lg">
                     <p className="text-xs text-yellow-600 dark:text-yellow-400">
-                      <strong>获取 RefreshToken（Kiro Web）</strong>
+                      <strong>{t('getRefreshTokenTitle')}</strong>
                       <br />
-                      1. 打开{' '}
+                      {t('kiroStep1')}{' '}
                       <a
                         href="https://app.kiro.dev/account/usage"
                         target="_blank"
@@ -4133,15 +4136,15 @@ export function AddAccountDrawer({ open, onOpenChange, onSuccess }: AddAccountDr
                       >
                         https://app.kiro.dev/account/usage
                       </a>{' '}
-                      并登录
+                      {t('andLogin')}
                       <br />
-                      2. 按 <span className="font-mono">F12</span> 打开开发者工具
+                      {t('kiroStep2')} <span className="font-mono">F12</span> {t('openDevTools')}
                       <br />
-                      3. 点击 应用/Application 标签页
+                      {t('kiroStep3')}
                       <br />
-                      4. 左侧展开 存储/Storage → Cookie
+                      {t('kiroStep4')}
                       <br />
-                      5. 选择{' '}
+                      {t('kiroStep5')}{' '}
                       <a
                         href="https://app.kiro.dev"
                         target="_blank"
@@ -4151,16 +4154,16 @@ export function AddAccountDrawer({ open, onOpenChange, onSuccess }: AddAccountDr
                         https://app.kiro.dev
                       </a>
                       <br />
-                      6. 找到名称为 <span className="font-mono">RefreshToken</span> 的条目，复制其 值/Value
+                      {t('kiroStep6')} <span className="font-mono">RefreshToken</span> {t('copyValue')}
                       <br />
                       <br />
-                      RefreshToken 属于敏感信息，请只在可信环境中粘贴，并避免截图/外发。
+                      {t('sensitiveRefreshTokenTip')}
                     </p>
                   </div>
 
                   <div className="p-4 bg-muted/30 border border-border rounded-lg">
                     <p className="text-xs text-muted-foreground">
-                      账号名称将自动使用邮箱（服务端校验通过后填充），无需手动填写。
+                      {t('autoNameFromEmail')}
                     </p>
                   </div>
 
@@ -4170,7 +4173,7 @@ export function AddAccountDrawer({ open, onOpenChange, onSuccess }: AddAccountDr
                     </Label>
                     <Textarea
                       id="kiro-refresh-token"
-                      placeholder="在此粘贴 refresh_token"
+                      placeholder={t('refreshTokenPlaceholder')}
                       value={kiroImportRefreshToken}
                       onChange={(e) => setKiroImportRefreshToken(e.target.value)}
                       className="font-mono text-sm [field-sizing:fixed] min-h-[80px] max-h-[160px] overflow-y-auto"
@@ -4178,14 +4181,14 @@ export function AddAccountDrawer({ open, onOpenChange, onSuccess }: AddAccountDr
                   </div>
 
                   <div className="border-t pt-6 space-y-3">
-                    <Label className="text-base font-semibold">批量导入（JSON）</Label>
+                    <Label className="text-base font-semibold">{t('batchImportJson')}</Label>
                     <p className="text-sm text-muted-foreground">
-                      支持 JSON 数组，或多个 JSON 对象用逗号分隔；每一项里随便一个字段的 value 是 RefreshToken 即可（导入顺序按 JSON 顺序）。
+                      {t('kiroBatchJsonHint')}
                     </p>
 
                     <Textarea
                       id="kiro-refresh-token-batch"
-                      placeholder='示例：[{\"RT\":\"xxxx\"},{\"随便写\":\"yyyy\"}]'
+                      placeholder={t('kiroBatchJsonPlaceholder')}
                       value={kiroBatchJson}
                       onChange={(e) => setKiroBatchJson(e.target.value)}
                       className="font-mono text-sm [field-sizing:fixed] min-h-[140px] max-h-[260px] overflow-y-auto"
@@ -4196,13 +4199,13 @@ export function AddAccountDrawer({ open, onOpenChange, onSuccess }: AddAccountDr
                       disabled={!kiroBatchJson.trim() || isKiroBatchImporting}
                       className="w-full cursor-pointer"
                     >
-                      {isKiroBatchImporting ? '批量导入中...' : '批量解析并导入'}
+                      {isKiroBatchImporting ? t('batchImporting') : t('parseAndImport')}
                     </Button>
                   </div>
 
                   {kiroBatchResults.length > 0 && (
                     <div className="space-y-3">
-                      <Label className="text-base font-semibold">导入清单</Label>
+                      <Label className="text-base font-semibold">{t('importList')}</Label>
                       <div className="space-y-2">
                         {kiroBatchResults.map((r) => (
                           <div
@@ -4215,12 +4218,12 @@ export function AddAccountDrawer({ open, onOpenChange, onSuccess }: AddAccountDr
                                   #{r.index}
                                 </span>
                                 <span className={r.email ? '' : 'text-muted-foreground'}>
-                                  {r.email || '（未获取邮箱）'}
+                                  {r.email || t('emailNotObtained')}
                                 </span>
                               </p>
                               {typeof r.available === 'number' && (
                                 <p className="text-xs text-muted-foreground">
-                                  余额（available）：<span className="font-mono">{r.available}</span>
+                                  {t('balanceAvailable')}: <span className="font-mono">{r.available}</span>
                                 </p>
                               )}
                               {r.message && (
@@ -4240,10 +4243,10 @@ export function AddAccountDrawer({ open, onOpenChange, onSuccess }: AddAccountDr
                               }
                             >
                               {r.status === 'success'
-                                ? '成功'
+                                ? t('success')
                                 : r.status === 'error'
-                                ? '失败'
-                                : '处理中'}
+                                ? t('failed')
+                                : t('processing')}
                             </Badge>
                           </div>
                         ))}
@@ -4254,38 +4257,38 @@ export function AddAccountDrawer({ open, onOpenChange, onSuccess }: AddAccountDr
               ) : platform === 'kiro' && kiroProvider === 'enterprise' && kiroEnterpriseMethod === 'json_import' ? (
                 <>
                   <div className="space-y-3">
-                    <Label className="text-base font-semibold">JSON 单个/批量导入</Label>
+                    <Label className="text-base font-semibold">{t('jsonBatchImportLabel')}</Label>
                     <p className="text-sm text-muted-foreground">
-                      粘贴 JSON 全文（单个对象或数组）；支持 camelCase 和 snake_case 字段名。
+                      {t('enterpriseJsonInstructions')}
                     </p>
                   </div>
 
                   <div className="p-4 bg-muted/30 border border-border rounded-lg">
                     <p className="text-xs text-muted-foreground">
-                      必填字段：refreshToken / refresh_token、clientId / client_id、clientSecret / client_secret。
-                      可选字段：region（默认 us-east-1）。
+                      {t('requiredFieldsList')}
+                      {t('optionalFieldRegion')}
                     </p>
                   </div>
 
                   <div className="space-y-3">
                     <Label htmlFor="kiro-enterprise-json-text" className="text-base font-semibold">
-                      JSON 全文
+                      {t('jsonFullText')}
                     </Label>
                     <Textarea
                       id="kiro-enterprise-json-text"
-                      placeholder={'示例：{"refreshToken":"xxx","clientId":"xxx","clientSecret":"xxx","region":"us-east-1"}\n或数组：[{"refresh_token":"xxx","client_id":"xxx","client_secret":"xxx"}]'}
+                      placeholder={t('enterpriseJsonPlaceholder')}
                       value={kiroEnterpriseJsonText}
                       onChange={(e) => setKiroEnterpriseJsonText(e.target.value)}
                       className="font-mono text-sm [field-sizing:fixed] min-h-[180px] max-h-[360px] overflow-y-auto"
                     />
                     <p className="text-xs text-muted-foreground">
-                      支持单个对象 {'{}'} 或数组 {'[]'}；字段名支持 camelCase（refreshToken）和 snake_case（refresh_token）。
+                      {t('enterpriseJsonFormatHint')}
                     </p>
                   </div>
 
                   {kiroEnterpriseJsonResults.length > 0 && (
                     <div className="space-y-3">
-                      <Label className="text-base font-semibold">导入清单</Label>
+                      <Label className="text-base font-semibold">{t('importList')}</Label>
                       <div className="space-y-2">
                         {kiroEnterpriseJsonResults.map((r) => (
                           <div
@@ -4298,7 +4301,7 @@ export function AddAccountDrawer({ open, onOpenChange, onSuccess }: AddAccountDr
                                   #{r.index}
                                 </span>
                                 <span className={r.accountName ? '' : 'text-muted-foreground'}>
-                                  {r.accountName || '（未获取名称）'}
+                                  {r.accountName || t('nameNotObtained')}
                                 </span>
                               </p>
                               {r.message && (
@@ -4315,10 +4318,10 @@ export function AddAccountDrawer({ open, onOpenChange, onSuccess }: AddAccountDr
                               }
                             >
                               {r.status === 'success'
-                                ? '成功'
+                                ? t('success')
                                 : r.status === 'error'
-                                ? '失败'
-                                : '处理中'}
+                                ? t('failed')
+                                : t('processing')}
                             </Badge>
                           </div>
                         ))}
@@ -4329,40 +4332,40 @@ export function AddAccountDrawer({ open, onOpenChange, onSuccess }: AddAccountDr
               ) : platform === 'kiro' && kiroProvider === 'enterprise' && kiroEnterpriseMethod === 'manual_import' ? (
                 <>
                   <div className="space-y-3">
-                    <Label className="text-base font-semibold">企业账户导入</Label>
+                    <Label className="text-base font-semibold">{t('enterpriseImportLabel')}</Label>
                     <p className="text-sm text-muted-foreground">
-                      提供 refresh_token + client_id + client_secret；服务端不会回传 token。
+                      {t('singleImportInstructions')}
                     </p>
                   </div>
 
                   <div className="p-4 bg-yellow-500/10 border border-yellow-500/20 rounded-lg">
                     <p className="text-xs text-yellow-600 dark:text-yellow-400">
-                      <strong>提示</strong>
+                      <strong>{t('tip')}</strong>
                       <br />
-                      refresh_token / client_secret 属于敏感信息，请只在可信环境中粘贴，并避免截图/外发。
+                      {t('sensitiveTokenTip')}
                     </p>
                   </div>
 
                   <div className="p-4 bg-muted/30 border border-border rounded-lg">
                     <p className="text-xs text-muted-foreground">
-                      账号名称将自动使用邮箱（服务端校验通过后填充），无需手动填写。
+                      {t('autoNameFromEmail')}
                     </p>
                   </div>
 
                   <div className="space-y-3">
                     <Label htmlFor="kiro-enterprise-region" className="text-base font-semibold">
-                      region（默认 us-east-1）
+                      {t('regionLabel')}
                     </Label>
                     <Input
                       id="kiro-enterprise-region"
-                      placeholder="例如：us-east-1"
+                      placeholder={t('regionPlaceholder')}
                       value={kiroEnterpriseRegion}
                       onChange={(e) => setKiroEnterpriseRegion(e.target.value)}
                       className="h-12 font-mono text-sm"
                       autoComplete="off"
                     />
                     <p className="text-sm text-muted-foreground">
-                      影响 AWS OIDC（SSO/OIDC）认证端点；API 默认使用 us-east-1。
+                      {t('regionHintShort')}
                     </p>
                   </div>
 
@@ -4373,7 +4376,7 @@ export function AddAccountDrawer({ open, onOpenChange, onSuccess }: AddAccountDr
                       </Label>
                       <Input
                         id="kiro-enterprise-client-id"
-                        placeholder="请输入 client_id"
+                        placeholder={t('clientIdPlaceholder')}
                         value={kiroEnterpriseClientId}
                         onChange={(e) => setKiroEnterpriseClientId(e.target.value)}
                         className="h-12 font-mono text-sm"
@@ -4387,7 +4390,7 @@ export function AddAccountDrawer({ open, onOpenChange, onSuccess }: AddAccountDr
                       </Label>
                       <Input
                         id="kiro-enterprise-client-secret"
-                        placeholder="请输入 client_secret"
+                        placeholder={t('clientSecretPlaceholder')}
                         value={kiroEnterpriseClientSecret}
                         onChange={(e) => setKiroEnterpriseClientSecret(e.target.value)}
                         className="h-12 font-mono text-sm"
@@ -4403,7 +4406,7 @@ export function AddAccountDrawer({ open, onOpenChange, onSuccess }: AddAccountDr
                     </Label>
                     <Textarea
                       id="kiro-enterprise-refresh-token"
-                      placeholder="在此粘贴 refresh_token"
+                      placeholder={t('refreshTokenPlaceholder')}
                       value={kiroEnterpriseRefreshToken}
                       onChange={(e) => setKiroEnterpriseRefreshToken(e.target.value)}
                       className="font-mono text-sm [field-sizing:fixed] min-h-[80px] max-h-[160px] overflow-y-auto"
@@ -4413,16 +4416,16 @@ export function AddAccountDrawer({ open, onOpenChange, onSuccess }: AddAccountDr
               ) : platform === 'kiro' ? (
                 <div className="p-4 bg-yellow-500/10 border border-yellow-500/20 rounded-lg">
                   <p className="text-sm text-yellow-600 dark:text-yellow-400">
-                    请返回选择 Kiro 授权渠道与添加方式
+                    {t('goBackSelectKiro')}
                   </p>
                 </div>
               ) : (
                 // Antigravity账号 - 手动提交回调
                 <>
                   <div className="space-y-3">
-                    <Label className="text-base font-semibold">账号授权</Label>
+                    <Label className="text-base font-semibold">{t('accountAuth')}</Label>
                     <p className="text-sm text-muted-foreground">
-                      请完成 OAuth 授权。
+                      {t('completeOAuth')}
                     </p>
                     <div className="flex gap-2">
                       <Button
@@ -4432,15 +4435,15 @@ export function AddAccountDrawer({ open, onOpenChange, onSuccess }: AddAccountDr
                         disabled={!oauthUrl}
                       >
                         <IconExternalLink className="size-4 mr-2" />
-                        打开授权页面
+                        {t('openAuthPage')}
                       </Button>
                       <Button
                         onClick={() => {
                           if (oauthUrl) {
                             navigator.clipboard.writeText(oauthUrl);
                             toasterRef.current?.show({
-                              title: '复制成功',
-                              message: '授权链接已复制到剪贴板',
+                              title: tc('copySuccess'),
+                              message: t('authUrlCopied'),
                               variant: 'success',
                               position: 'top-right',
                             });
@@ -4451,21 +4454,21 @@ export function AddAccountDrawer({ open, onOpenChange, onSuccess }: AddAccountDr
                         disabled={!oauthUrl}
                       >
                         <IconCopy className="size-4 mr-2" />
-                        复制链接
+                        {t('copyLink')}
                       </Button>
                     </div>
                   </div>
 
                   <div className="space-y-3">
                     <Label htmlFor="callback-url" className="text-base font-semibold">
-                      回调地址
+                      {t('callbackUrl')}
                     </Label>
                     <p className="text-sm text-muted-foreground">
-                      请粘贴完成授权后浏览器地址栏的完整 URL。
+                      {t('pasteCallbackUrlHint')}
                     </p>
                     <Input
                       id="callback-url"
-                      placeholder="在此处粘贴回调地址"
+                      placeholder={t('callbackUrlPlaceholder')}
                       value={callbackUrl}
                       onChange={(e) => setCallbackUrl(e.target.value)}
                       className="font-mono text-sm h-12"
@@ -4485,7 +4488,7 @@ export function AddAccountDrawer({ open, onOpenChange, onSuccess }: AddAccountDr
               className="flex-1 cursor-pointer"
               disabled={(platform === 'kiro' || platform === 'qwen') && isWaitingAuth && countdown > 0}
             >
-              上一步
+              {tc('back')}
             </Button>
           )}
 
@@ -4496,7 +4499,7 @@ export function AddAccountDrawer({ open, onOpenChange, onSuccess }: AddAccountDr
                 disabled={!zaiTtsUserId.trim() || !zaiTtsToken.trim() || !zaiTtsVoiceId.trim()}
                 className="flex-1 cursor-pointer"
               >
-                完成添加
+                {t('finishAdd')}
               </StatefulButton>
             ) : platform === 'zai-image' ? (
               <StatefulButton
@@ -4504,7 +4507,7 @@ export function AddAccountDrawer({ open, onOpenChange, onSuccess }: AddAccountDr
                 disabled={!zaiImageToken.trim()}
                 className="flex-1 cursor-pointer"
               >
-                完成添加
+                {t('finishAdd')}
               </StatefulButton>
             ) : platform === 'codex' ? (
               codexLoginMethod === 'json' ? (
@@ -4513,7 +4516,7 @@ export function AddAccountDrawer({ open, onOpenChange, onSuccess }: AddAccountDr
                   disabled={!codexCredentialJson.trim()}
                   className="flex-1 cursor-pointer"
                 >
-                  完成导入
+                  {t('finishImport')}
                 </StatefulButton>
               ) : (
                 <StatefulButton
@@ -4521,7 +4524,7 @@ export function AddAccountDrawer({ open, onOpenChange, onSuccess }: AddAccountDr
                   disabled={!callbackUrl.trim()}
                   className="flex-1 cursor-pointer"
                 >
-                  完成添加
+                  {t('finishAdd')}
                 </StatefulButton>
               )
             ) : platform === 'qwen' ? (
@@ -4531,7 +4534,7 @@ export function AddAccountDrawer({ open, onOpenChange, onSuccess }: AddAccountDr
                   disabled={!qwenCredentialJson.trim()}
                   className="flex-1 cursor-pointer"
                 >
-                  完成导入
+                  {t('finishImport')}
                 </StatefulButton>
               ) : (
                 <Button
@@ -4539,7 +4542,7 @@ export function AddAccountDrawer({ open, onOpenChange, onSuccess }: AddAccountDr
                   disabled={isWaitingAuth && countdown > 0}
                   className="flex-1 cursor-pointer"
                 >
-                  {isWaitingAuth && countdown > 0 ? '等待授权中...' : '关闭'}
+                  {isWaitingAuth && countdown > 0 ? t('waitingAuthBtn') : tc('close')}
                 </Button>
               )
             ) : platform === 'gemini' ? (
@@ -4549,7 +4552,7 @@ export function AddAccountDrawer({ open, onOpenChange, onSuccess }: AddAccountDr
                   disabled={!geminiCliCredentialJson.trim()}
                   className="flex-1 cursor-pointer"
                 >
-                  完成导入
+                  {t('finishImport')}
                 </StatefulButton>
               ) : (
                 <StatefulButton
@@ -4557,7 +4560,7 @@ export function AddAccountDrawer({ open, onOpenChange, onSuccess }: AddAccountDr
                   disabled={!callbackUrl.trim()}
                   className="flex-1 cursor-pointer"
                 >
-                  完成添加
+                  {t('finishAdd')}
                 </StatefulButton>
               )
             ) : platform === 'kiro' ? (
@@ -4572,7 +4575,7 @@ export function AddAccountDrawer({ open, onOpenChange, onSuccess }: AddAccountDr
                     }
                     className="flex-1 cursor-pointer"
                   >
-                    完成导入
+                    {t('finishImport')}
                   </StatefulButton>
                 ) : kiroAwsIdcMethod === 'json_import' ? (
                   <StatefulButton
@@ -4580,7 +4583,7 @@ export function AddAccountDrawer({ open, onOpenChange, onSuccess }: AddAccountDr
                     disabled={!kiroAwsIdcJsonText.trim() || isKiroAwsIdcJsonImporting}
                     className="flex-1 cursor-pointer"
                   >
-                    {isKiroAwsIdcJsonImporting ? '导入中...' : '解析并导入'}
+                    {isKiroAwsIdcJsonImporting ? t('importing') : t('parseAndImport')}
                   </StatefulButton>
                 ) : kiroAwsIdcMethod === 'device_code' ? (
                   kiroAwsIdcStatus === 'completed' ? (
@@ -4588,7 +4591,7 @@ export function AddAccountDrawer({ open, onOpenChange, onSuccess }: AddAccountDr
                       onClick={handleFinishKiroAwsIdcDevice}
                       className="flex-1 cursor-pointer"
                     >
-                      完成
+                      {t('finish')}
                     </StatefulButton>
                   ) : (
                     <Button
@@ -4596,7 +4599,7 @@ export function AddAccountDrawer({ open, onOpenChange, onSuccess }: AddAccountDr
                       disabled={isWaitingAuth && countdown > 0}
                       className="flex-1 cursor-pointer"
                     >
-                      {isWaitingAuth && countdown > 0 ? '等待授权中...' : '关闭'}
+                      {isWaitingAuth && countdown > 0 ? t('waitingAuthBtn') : tc('close')}
                     </Button>
                   )
                 ) : (
@@ -4604,7 +4607,7 @@ export function AddAccountDrawer({ open, onOpenChange, onSuccess }: AddAccountDr
                     onClick={handleClose}
                     className="flex-1 cursor-pointer"
                   >
-                    关闭
+                    {tc('close')}
                   </Button>
                 )
               ) : kiroProvider === 'social' ? (
@@ -4614,7 +4617,7 @@ export function AddAccountDrawer({ open, onOpenChange, onSuccess }: AddAccountDr
                     disabled={!kiroImportRefreshToken.trim()}
                     className="flex-1 cursor-pointer"
                   >
-                    完成导入
+                    {t('finishImport')}
                   </StatefulButton>
                 ) : (
                   <Button
@@ -4622,7 +4625,7 @@ export function AddAccountDrawer({ open, onOpenChange, onSuccess }: AddAccountDr
                     disabled={isWaitingAuth && countdown > 0}
                     className="flex-1 cursor-pointer"
                   >
-                    {isWaitingAuth && countdown > 0 ? '等待授权中...' : '关闭'}
+                    {isWaitingAuth && countdown > 0 ? t('waitingAuthBtn') : tc('close')}
                   </Button>
                 )
               ) : kiroProvider === 'enterprise' ? (
@@ -4636,7 +4639,7 @@ export function AddAccountDrawer({ open, onOpenChange, onSuccess }: AddAccountDr
                     }
                     className="flex-1 cursor-pointer"
                   >
-                    完成导入
+                    {t('finishImport')}
                   </StatefulButton>
                 ) : kiroEnterpriseMethod === 'json_import' ? (
                   <StatefulButton
@@ -4644,14 +4647,14 @@ export function AddAccountDrawer({ open, onOpenChange, onSuccess }: AddAccountDr
                     disabled={!kiroEnterpriseJsonText.trim() || isKiroEnterpriseJsonImporting}
                     className="flex-1 cursor-pointer"
                   >
-                    {isKiroEnterpriseJsonImporting ? '导入中...' : '解析并导入'}
+                    {isKiroEnterpriseJsonImporting ? t('importing') : t('parseAndImport')}
                   </StatefulButton>
                 ) : (
                   <Button
                     onClick={handleClose}
                     className="flex-1 cursor-pointer"
                   >
-                    关闭
+                    {tc('close')}
                   </Button>
                 )
               ) : (
@@ -4659,7 +4662,7 @@ export function AddAccountDrawer({ open, onOpenChange, onSuccess }: AddAccountDr
                   onClick={handleClose}
                   className="flex-1 cursor-pointer"
                 >
-                  关闭
+                  {tc('close')}
                 </Button>
               )
             ) : (
@@ -4669,7 +4672,7 @@ export function AddAccountDrawer({ open, onOpenChange, onSuccess }: AddAccountDr
                   disabled={!antigravityImportRefreshToken.trim()}
                   className="flex-1 cursor-pointer"
                 >
-                  完成导入
+                  {t('finishImport')}
                 </StatefulButton>
               ) : (
                 // Antigravity账号需要提交回调
@@ -4678,7 +4681,7 @@ export function AddAccountDrawer({ open, onOpenChange, onSuccess }: AddAccountDr
                   disabled={!callbackUrl.trim()}
                   className="flex-1 cursor-pointer"
                 >
-                  完成添加
+                  {t('finishAdd')}
                 </StatefulButton>
               )
             )
@@ -4697,7 +4700,7 @@ export function AddAccountDrawer({ open, onOpenChange, onSuccess }: AddAccountDr
               }
               className="flex-1 cursor-pointer"
             >
-              继续
+              {tc('continue')}
             </Button>
           ) : (
             <Button
@@ -4708,7 +4711,7 @@ export function AddAccountDrawer({ open, onOpenChange, onSuccess }: AddAccountDr
               }
               className="flex-1 cursor-pointer"
             >
-              继续
+              {tc('continue')}
             </Button>
           )}
         </DrawerFooter>

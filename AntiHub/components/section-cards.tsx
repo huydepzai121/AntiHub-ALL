@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from "react"
 import { IconUsers, IconCpu, IconChartBar, IconActivity } from "@tabler/icons-react"
+import { useTranslations } from "next-intl"
 import { Badge } from "@/components/ui/badge"
 import {
   Card,
@@ -33,6 +34,8 @@ export function SectionCards() {
   const [stats, setStats] = useState<ComputedStats | null>(null);
   const [isLoading, setIsLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
+  const t = useTranslations('dashboard');
+  const tc = useTranslations('common');
 
   useEffect(() => {
     const loadStats = async () => {
@@ -104,7 +107,7 @@ export function SectionCards() {
           totalTokens: antigravityTotalTokens + kiroTotalTokens + qwenTotalTokens + codexTotalTokens,
         });
       } catch (err) {
-        setError(err instanceof Error ? err.message : '加载数据失败');
+        setError(err instanceof Error ? err.message : tc('loadDataFailed'));
       } finally {
         setIsLoading(false);
       }
@@ -146,7 +149,7 @@ export function SectionCards() {
     <div className="*:data-[slot=card]:from-primary/5 *:data-[slot=card]:to-card dark:*:data-[slot=card]:bg-card grid grid-cols-1 gap-4 px-4 *:data-[slot=card]:bg-gradient-to-t *:data-[slot=card]:shadow-xs lg:px-6 @xl/main:grid-cols-2 @5xl/main:grid-cols-4">
       <Card className="@container/card">
         <CardHeader>
-          <CardDescription>账户总数</CardDescription>
+          <CardDescription>{t('totalAccounts')}</CardDescription>
           <CardTitle className="text-2xl font-semibold tabular-nums @[250px]/card:text-3xl">
             {stats?.totalAccounts || 0}
           </CardTitle>
@@ -158,13 +161,13 @@ export function SectionCards() {
         </CardHeader>
         <CardFooter className="flex-col items-start gap-1.5 text-sm">
           <div className="text-muted-foreground">
-            全部渠道合计
+            {t('allChannelsTotal')}
           </div>
         </CardFooter>
       </Card>
       <Card className="@container/card">
         <CardHeader>
-          <CardDescription>活跃账号数</CardDescription>
+          <CardDescription>{t('activeAccounts')}</CardDescription>
           <CardTitle className="text-2xl font-semibold tabular-nums @[250px]/card:text-3xl">
             {stats?.activeAccounts || 0}
           </CardTitle>
@@ -176,13 +179,13 @@ export function SectionCards() {
         </CardHeader>
         <CardFooter className="flex-col items-start gap-1.5 text-sm">
           <div className="text-muted-foreground">
-            全部渠道活跃账号
+            {t('allChannelsActive')}
           </div>
         </CardFooter>
       </Card>
       <Card className="@container/card">
         <CardHeader>
-          <CardDescription>24小时 Tokens</CardDescription>
+          <CardDescription>{t('tokens24h')}</CardDescription>
           <CardTitle className="text-2xl font-semibold tabular-nums @[250px]/card:text-3xl">
             {(stats?.tokensLast24h || 0).toLocaleString()}
           </CardTitle>
@@ -194,14 +197,14 @@ export function SectionCards() {
         </CardHeader>
         <CardFooter className="flex-col items-start gap-1.5 text-sm">
           <div className="line-clamp-1 flex gap-2 font-medium">
-            总 Tokens: {(stats?.totalTokens || 0).toLocaleString()}
+            {t('totalTokens', { count: (stats?.totalTokens || 0).toLocaleString() })}
           </div>
-          <div className="text-muted-foreground">全部渠道 Tokens 合计</div>
+          <div className="text-muted-foreground">{t('allChannelsTokens')}</div>
         </CardFooter>
       </Card>
       <Card className="@container/card">
         <CardHeader>
-          <CardDescription>24小时调用量</CardDescription>
+          <CardDescription>{t('calls24h')}</CardDescription>
           <CardTitle className="text-2xl font-semibold tabular-nums @[250px]/card:text-3xl">
             {(stats?.callsLast24h || 0).toLocaleString()}
           </CardTitle>
@@ -213,9 +216,9 @@ export function SectionCards() {
         </CardHeader>
         <CardFooter className="flex-col items-start gap-1.5 text-sm">
           <div className="line-clamp-1 flex gap-2 font-medium">
-            总调用: {(stats?.totalRequests || 0).toLocaleString()} 次
+            {t('totalCalls', { count: (stats?.totalRequests || 0).toLocaleString() })}
           </div>
-          <div className="text-muted-foreground">全部渠道 API 调用合计</div>
+          <div className="text-muted-foreground">{t('allChannelsCalls')}</div>
         </CardFooter>
       </Card>
     </div>

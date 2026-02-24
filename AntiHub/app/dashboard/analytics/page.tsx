@@ -600,7 +600,7 @@ export default function AnalyticsPage() {
         <DrawerContent className="w-full sm:max-w-2xl">
           <DrawerHeader>
             <DrawerTitle>{t('requestDetail')}</DrawerTitle>
-            <DrawerDescription>{t('logId', { id: selectedLogId })}</DrawerDescription>
+            <DrawerDescription>{t('logId', { id: selectedLogId ?? '' })}</DrawerDescription>
           </DrawerHeader>
           <div className="flex-1 overflow-auto px-4">
             {isLoadingBody ? (

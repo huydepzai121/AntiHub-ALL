@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from 'react';
 import { useSearchParams } from 'next/navigation';
+import { useTranslations } from 'next-intl';
 import { AppSidebar } from "@/components/app-sidebar"
 import { SiteHeader } from "@/components/site-header"
 import {
@@ -18,6 +19,7 @@ export default function DashboardLayout({
 }) {
   const searchParams = useSearchParams();
   const [isAuthReady, setIsAuthReady] = useState(false);
+  const t = useTranslations('common');
 
   useEffect(() => {
     // 检查是否是登录后的重定向
@@ -71,7 +73,7 @@ export default function DashboardLayout({
   if (!isAuthReady) {
     return (
       <div className="flex items-center justify-center min-h-screen">
-        <MorphingSquare message="加载中..." />
+        <MorphingSquare message={t('loading')} />
       </div>
     );
   }

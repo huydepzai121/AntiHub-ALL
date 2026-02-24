@@ -68,6 +68,6 @@ export async function POST(request: NextRequest) {
     return response;
   } catch (error) {
     console.error('Password login error:', error);
-    return NextResponse.json({ detail: '登录失败' }, { status: 500 });
+    return NextResponse.json({ detail: 'Login failed' }, { status: 500 });
   }
 }

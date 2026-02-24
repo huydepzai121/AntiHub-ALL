@@ -1,6 +1,7 @@
 'use client';
 
 import { useEffect, useState, useRef } from 'react';
+import { useTranslations } from 'next-intl';
 import {
   deleteAPIKey,
   generateAPIKey,
@@ -58,6 +59,8 @@ const CONFIG_TYPE_ORDER = [
 
 export default function SettingsPage() {
   const toasterRef = useRef<ToasterRef>(null);
+  const t = useTranslations('settings');
+  const tc = useTranslations('common');
   const [apiKeys, setApiKeys] = useState<PluginAPIKey[]>([]);
   const [newApiKey, setNewApiKey] = useState<string>('');
   const [showApiKey, setShowApiKey] = useState(false);
@@ -95,7 +98,7 @@ export default function SettingsPage() {
     (configTypePage + 1) * CONFIG_TYPE_PAGE_SIZE
   );
 
-  // CodexCLI 兜底服务（当 Codex 账号全部冻结/不可用时，转发到自定义 /responses 上游）
+  // CodexCLI fallback (when all Codex accounts frozen/unavailable, forward to custom /responses upstream)
   const [codexFallbackBaseUrl, setCodexFallbackBaseUrl] = useState('');
   const [codexFallbackKey, setCodexFallbackKey] = useState('');
   const [codexFallbackHasKey, setCodexFallbackHasKey] = useState(false);
@@ -106,7 +109,7 @@ export default function SettingsPage() {
   const [showCodexFallbackKey, setShowCodexFallbackKey] = useState(false);
   const [isCodexFallbackRevealing, setIsCodexFallbackRevealing] = useState(false);
 
-  // 面板默认渠道（账户管理 / 消耗日志）
+  // Default channel (Account Management / Usage Logs)
   const [accountsDefaultChannel, setAccountsDefaultChannel] = useState<AccountsDefaultChannel | null>(null);
   const [usageDefaultChannel, setUsageDefaultChannel] = useState<UsageDefaultChannel | null>(null);
   const [isUiDefaultChannelsLoading, setIsUiDefaultChannelsLoading] = useState(false);
@@ -129,7 +132,7 @@ export default function SettingsPage() {
       const data = await getAPIKeys();
       setApiKeys(data);
     } catch (err) {
-      // 如果没有 API Key,这是正常的
+      // If no API Key, this is normal
       setApiKeys([]);
     }
   };
@@ -142,8 +145,8 @@ export default function SettingsPage() {
       setUsageDefaultChannel(data.usage_default_channel ?? null);
     } catch (err) {
       toasterRef.current?.show({
-        title: '加载失败',
-        message: err instanceof Error ? err.message : '获取默认渠道设置失败',
+        title: tc('loadFailed'),
+        message: err instanceof Error ? err.message : t('loadDefaultChannelFailed'),
         variant: 'warning',
         position: 'top-right',
       });
@@ -162,10 +165,10 @@ export default function SettingsPage() {
       setCodexFallbackKey('');
       setShowCodexFallbackKey(false);
     } catch (err) {
-      // 不阻塞设置页，其它功能不依赖兜底配置
+      // Don't block settings page, other features don't depend on fallback config
       toasterRef.current?.show({
-        title: '加载失败',
-        message: err instanceof Error ? err.message : '获取 CodexCLI 兜底配置失败',
+        title: tc('loadFailed'),
+        message: err instanceof Error ? err.message : t('codexFallbackLoadFailed'),
         variant: 'warning',
         position: 'top-right',
       });
@@ -185,8 +188,8 @@ export default function SettingsPage() {
         setSubscriptionRules(rules);
       } catch (err) {
         toasterRef.current?.show({
-          title: '加载失败',
-          message: err instanceof Error ? err.message : '获取订阅层模型配置失败',
+          title: tc('loadFailed'),
+          message: err instanceof Error ? err.message : t('loadSubscriptionFailed'),
           variant: 'error',
           position: 'top-right',
         });
@@ -198,8 +201,8 @@ export default function SettingsPage() {
       } catch (err) {
         setKiroModels([]);
         toasterRef.current?.show({
-          title: '加载失败',
-          message: err instanceof Error ? err.message : '获取 Kiro 模型列表失败',
+          title: tc('loadFailed'),
+          message: err instanceof Error ? err.message : t('loadKiroModelsFailed'),
           variant: 'warning',
           position: 'top-right',
         });
@@ -233,15 +236,15 @@ export default function SettingsPage() {
       });
 
       toasterRef.current?.show({
-        title: '已保存',
-        message: `已更新 ${normalized}`,
+        title: tc('saved'),
+        message: t('subscriptionSaved', { name: normalized }),
         variant: 'success',
         position: 'top-right',
       });
     } catch (err) {
       toasterRef.current?.show({
-        title: '保存失败',
-        message: err instanceof Error ? err.message : '保存订阅层配置失败',
+        title: tc('saveFailed'),
+        message: err instanceof Error ? err.message : t('subscriptionSaveFailed'),
         variant: 'error',
         position: 'top-right',
       });
@@ -258,8 +261,8 @@ export default function SettingsPage() {
 
     if (kiroModels.length === 0) {
       toasterRef.current?.show({
-        title: '无法启用',
-        message: '未获取到 Kiro 模型列表，无法启用白名单',
+        title: t('cannotEnable'),
+        message: t('cannotEnableMsg'),
         variant: 'warning',
         position: 'top-right',
       });
@@ -289,8 +292,8 @@ export default function SettingsPage() {
 
     if (subscriptionRules.some((r) => r.subscription === normalized)) {
       toasterRef.current?.show({
-        title: '已存在',
-        message: `${normalized} 已在列表中`,
+        title: t('alreadyExists'),
+        message: t('alreadyExistsMsg', { name: normalized }),
         variant: 'warning',
         position: 'top-right',
       });
@@ -299,8 +302,8 @@ export default function SettingsPage() {
 
     if (kiroModels.length === 0) {
       toasterRef.current?.show({
-        title: '无法添加',
-        message: '未获取到 Kiro 模型列表，无法创建白名单配置',
+        title: t('cannotAdd'),
+        message: t('cannotAddMsg'),
         variant: 'warning',
         position: 'top-right',
       });
@@ -343,8 +346,8 @@ export default function SettingsPage() {
   const handleGenerateKey = async () => {
     if (!keyName.trim()) {
       toasterRef.current?.show({
-        title: '输入错误',
-        message: '请输入API密钥名称',
+        title: t('inputError'),
+        message: t('keyNamePlaceholder'),
         variant: 'warning',
         position: 'top-right',
       });
@@ -359,12 +362,12 @@ export default function SettingsPage() {
       setShowApiKey(true);
       setIsDialogOpen(true);
       setIsCreateDialogOpen(false);
-      // 重新加载列表
+      // Reload list
       await loadAPIKeys();
     } catch (err) {
       toasterRef.current?.show({
-        title: '生成失败',
-        message: err instanceof Error ? err.message : '生成API密钥失败',
+        title: t('generateFailed'),
+        message: err instanceof Error ? err.message : t('generateKeyFailed'),
         variant: 'error',
         position: 'top-right',
       });
@@ -399,8 +402,8 @@ export default function SettingsPage() {
       setViewingKeyValue(data.key);
     } catch (err) {
       toasterRef.current?.show({
-        title: '加载失败',
-        message: err instanceof Error ? err.message : '获取API密钥失败',
+        title: tc('loadFailed'),
+        message: err instanceof Error ? err.message : t('loadKeyFailed'),
         variant: 'error',
         position: 'top-right',
       });
@@ -410,7 +413,7 @@ export default function SettingsPage() {
   };
 
   const handleDeleteKey = async (keyId: number) => {
-    if (!confirm('确定要删除此API密钥吗？删除后将无法恢复，所有使用此密钥的应用将无法访问 AI 资源。')) {
+    if (!confirm(t('deleteConfirm'))) {
       return;
     }
 
@@ -419,17 +422,17 @@ export default function SettingsPage() {
     try {
       await deleteAPIKey(keyId);
       toasterRef.current?.show({
-        title: '删除成功',
-        message: 'API密钥已删除',
+        title: t('deleteSuccess'),
+        message: t('deleteSuccessMsg'),
         variant: 'success',
         position: 'top-right',
       });
-      // 重新加载列表
+      // Reload list
       await loadAPIKeys();
     } catch (err) {
       toasterRef.current?.show({
-        title: '删除失败',
-        message: err instanceof Error ? err.message : '删除API密钥失败',
+        title: t('deleteFailed'),
+        message: err instanceof Error ? err.message : t('deleteKeyFailed'),
         variant: 'error',
         position: 'top-right',
       });
@@ -456,8 +459,8 @@ export default function SettingsPage() {
     try {
       await updateAPIKeyType(editingKey.id, editingConfigType);
       toasterRef.current?.show({
-        title: '已更新',
-        message: 'API密钥类型已修改',
+        title: t('updated'),
+        message: t('keyTypeUpdated'),
         variant: 'success',
         position: 'top-right',
       });
@@ -466,8 +469,8 @@ export default function SettingsPage() {
       setEditingKey(null);
     } catch (err) {
       toasterRef.current?.show({
-        title: '更新失败',
-        message: err instanceof Error ? err.message : '更新API密钥类型失败',
+        title: t('updateFailed'),
+        message: err instanceof Error ? err.message : t('updateKeyTypeFailed'),
         variant: 'error',
         position: 'top-right',
       });
@@ -479,8 +482,8 @@ export default function SettingsPage() {
   const handleCopyKey = (key: string) => {
     navigator.clipboard.writeText(key);
     toasterRef.current?.show({
-      title: '复制成功',
-      message: 'API密钥已复制到剪贴板',
+      title: t('copySuccess'),
+      message: t('copySuccessMsg'),
       variant: 'success',
       position: 'top-right',
     });
@@ -505,8 +508,8 @@ export default function SettingsPage() {
       return rawKey || null;
     } catch (err) {
       toasterRef.current?.show({
-        title: '查看失败',
-        message: err instanceof Error ? err.message : '获取已保存 KEY 失败',
+        title: t('viewFailed'),
+        message: err instanceof Error ? err.message : t('viewKeyFailed'),
         variant: 'error',
         position: 'top-right',
       });
@@ -534,8 +537,8 @@ export default function SettingsPage() {
 
     if (!raw) {
       toasterRef.current?.show({
-        title: '无法复制',
-        message: codexFallbackHasKey ? '请先点击查看获取 KEY 明文' : '请先输入 KEY',
+        title: t('cannotCopy'),
+        message: codexFallbackHasKey ? t('cannotCopyHint') : t('cannotCopyNoKey'),
         variant: 'warning',
         position: 'top-right',
       });
@@ -557,15 +560,15 @@ export default function SettingsPage() {
       setUsageDefaultChannel(data.usage_default_channel ?? null);
 
       toasterRef.current?.show({
-        title: '已保存',
-        message: '默认渠道设置已更新',
+        title: tc('saved'),
+        message: t('defaultChannelSaved'),
         variant: 'success',
         position: 'top-right',
       });
     } catch (err) {
       toasterRef.current?.show({
-        title: '保存失败',
-        message: err instanceof Error ? err.message : '保存默认渠道设置失败',
+        title: tc('saveFailed'),
+        message: err instanceof Error ? err.message : t('defaultChannelFailed'),
         variant: 'error',
         position: 'top-right',
       });
@@ -580,8 +583,8 @@ export default function SettingsPage() {
 
     if (!baseUrl) {
       toasterRef.current?.show({
-        title: '输入错误',
-        message: '请填写基础URL（例如 https://api.openai.com/v1）',
+        title: t('inputError'),
+        message: t('enterBaseUrl'),
         variant: 'warning',
         position: 'top-right',
       });
@@ -602,15 +605,15 @@ export default function SettingsPage() {
       setShowCodexFallbackKey(false);
 
       toasterRef.current?.show({
-        title: '已保存',
-        message: 'CodexCLI 兜底服务配置已更新',
+        title: tc('saved'),
+        message: t('codexFallbackSaved'),
         variant: 'success',
         position: 'top-right',
       });
     } catch (err) {
       toasterRef.current?.show({
-        title: '保存失败',
-        message: err instanceof Error ? err.message : '保存 CodexCLI 兜底配置失败',
+        title: tc('saveFailed'),
+        message: err instanceof Error ? err.message : t('codexFallbackSaveFailed'),
         variant: 'error',
         position: 'top-right',
       });
@@ -620,7 +623,7 @@ export default function SettingsPage() {
   };
 
   const handleClearCodexFallback = async () => {
-    if (!confirm('确定要清空 CodexCLI 兜底服务配置吗？')) return;
+    if (!confirm(t('clearConfirm'))) return;
 
     setIsCodexFallbackClearing(true);
     try {
@@ -632,15 +635,15 @@ export default function SettingsPage() {
       setShowCodexFallbackKey(false);
 
       toasterRef.current?.show({
-        title: '已清空',
-        message: 'CodexCLI 兜底服务配置已清空',
+        title: t('cleared'),
+        message: t('codexFallbackCleared'),
         variant: 'success',
         position: 'top-right',
       });
     } catch (err) {
       toasterRef.current?.show({
-        title: '清空失败',
-        message: err instanceof Error ? err.message : '清空 CodexCLI 兜底配置失败',
+        title: t('clearFailed'),
+        message: err instanceof Error ? err.message : t('codexFallbackClearFailed'),
         variant: 'error',
         position: 'top-right',
       });
@@ -673,13 +676,13 @@ export default function SettingsPage() {
 
         <Toaster ref={toasterRef} defaultPosition="top-right" />
 
-        {/* API Key 管理 */}
+        {/* API Key Management */}
         <Card>
           <CardHeader>
             <div className="flex items-center justify-between">
               <div className="space-y-1.5">
                 <CardTitle className="flex items-center gap-2">
-                  API密钥管理
+                  {t('apiKeyManagement')}
                 </CardTitle>
               </div>
               <Button
@@ -688,25 +691,25 @@ export default function SettingsPage() {
                 className="gap-1"
               >
                 <IconPlus className="size-4" />
-                创建
+                {tc('add')}
               </Button>
             </div>
           </CardHeader>
           <CardContent className="space-y-6">
-            {/* API Keys 列表 */}
+            {/* API Keys list */}
             {apiKeys.length > 0 ? (
               <div className="space-y-3">
-                <Label className="text-sm font-medium">当前已创建{apiKeys.length}个密钥</Label>
+                <Label className="text-sm font-medium">{t('keysCreated', { count: apiKeys.length })}</Label>
                 <div className="border rounded-lg overflow-x-auto -mx-2 md:mx-0 border-x md:border-x">
                   <table className="w-full">
                     <thead>
                       <tr className="border-b bg-muted/50">
-                        <th className="text-left p-3 text-sm font-medium min-w-[120px]">名称</th>
-                        <th className="text-left p-3 text-sm font-medium min-w-[100px]">类型</th>
-                        <th className="text-left p-3 text-sm font-medium min-w-[180px]">密钥</th>
-                        <th className="text-left p-3 text-sm font-medium min-w-[130px]">创建时间</th>
-                        <th className="text-left p-3 text-sm font-medium min-w-[130px]">最后使用</th>
-                        <th className="text-right p-3 text-sm font-medium min-w-[120px]">操作</th>
+                        <th className="text-left p-3 text-sm font-medium min-w-[120px]">{t('keyName')}</th>
+                        <th className="text-left p-3 text-sm font-medium min-w-[100px]">{t('keyType')}</th>
+                        <th className="text-left p-3 text-sm font-medium min-w-[180px]">{t('keyPreview')}</th>
+                        <th className="text-left p-3 text-sm font-medium min-w-[130px]">{t('createdAt')}</th>
+                        <th className="text-left p-3 text-sm font-medium min-w-[130px]">{t('lastUsed')}</th>
+                        <th className="text-right p-3 text-sm font-medium min-w-[120px]">{tc('actions')}</th>
                       </tr>
                     </thead>
                     <tbody>
@@ -738,12 +741,12 @@ export default function SettingsPage() {
                             </div>
                           </td>
                           <td className="p-3 text-xs text-muted-foreground whitespace-nowrap">
-                            {new Date(key.created_at).toLocaleString('zh-CN')}
+                            {new Date(key.created_at).toLocaleString()}
                           </td>
                           <td className="p-3 text-xs text-muted-foreground whitespace-nowrap">
                             {key.last_used_at
-                              ? new Date(key.last_used_at).toLocaleString('zh-CN')
-                              : '从未使用'
+                              ? new Date(key.last_used_at).toLocaleString()
+                              : tc('neverUsed')
                             }
                           </td>
                           <td className="p-3 text-right">
@@ -754,7 +757,7 @@ export default function SettingsPage() {
                                 onClick={() => handleOpenViewKeyDialog(key)}
                                 disabled={deletingKeyId === key.id || isUpdatingKeyType}
                                 className="text-muted-foreground hover:text-foreground hover:bg-muted/60"
-                                aria-label="查看密钥"
+                                aria-label={t('viewKey')}
                               >
                                 <IconEye className="size-4" />
                               </Button>
@@ -764,7 +767,7 @@ export default function SettingsPage() {
                                 onClick={() => handleOpenEditTypeDialog(key)}
                                 disabled={deletingKeyId === key.id || isUpdatingKeyType}
                                 className="text-muted-foreground hover:text-foreground hover:bg-muted/60"
-                                aria-label="修改类型"
+                                aria-label={t('editType')}
                               >
                                 <IconSettings className="size-4" />
                               </Button>
@@ -774,7 +777,7 @@ export default function SettingsPage() {
                                 onClick={() => handleDeleteKey(key.id)}
                                 disabled={deletingKeyId === key.id || isUpdatingKeyType}
                                 className="text-red-500 hover:text-red-600 hover:bg-red-500/10"
-                                aria-label="删除"
+                                aria-label={t('deleteKey')}
                               >
                                 {deletingKeyId === key.id ? (
                                   <MorphingSquare className="size-4" />
@@ -792,22 +795,22 @@ export default function SettingsPage() {
               </div>
             ) : (
               <div className="text-center py-8 text-muted-foreground">
-                <p className="text-sm">暂无API密钥</p>
+                <p className="text-sm">{t('noApiKeys')}</p>
               </div>
             )}
           </CardContent>
         </Card>
 
-        {/* API 端点信息 */}
+        {/* API Endpoint */}
         <Card className="mt-6">
           <CardHeader>
             <CardTitle className="flex items-center gap-2">
-              API 端点
+              {t('apiEndpoint')}
             </CardTitle>
           </CardHeader>
           <CardContent className="space-y-4">
             <div className="space-y-3">
-              <Label className="text-sm font-medium">默认 API 端点</Label>
+              <Label className="text-sm font-medium">{t('defaultEndpoint')}</Label>
               <div className="flex gap-2">
                 <Input
                   value={apiEndpoint}
@@ -828,30 +831,30 @@ export default function SettingsPage() {
               <div className="flex gap-3">
                 <IconAlertTriangle className="size-5 text-yellow-500 shrink-0 mt-0.5" />
                 <div className="space-y-2 text-sm">
-                  <p className="font-medium text-yellow-500">注意</p>
-                  <p className="font-sm text-muted-foreground">你需要提供有效的 API 密钥才能访问此端点。要获取模型列表，你的账户内至少需要添加一个可用账号。我们支持 OpenAI 格式或 Anthropic 格式的消息。</p>
+                  <p className="font-medium text-yellow-500">{t('endpointNotice')}</p>
+                  <p className="font-sm text-muted-foreground">{t('endpointNoticeDesc')}</p>
                 </div>
               </div>
             </div>
           </CardContent>
         </Card>
 
-        {/* 默认渠道（账户管理 / 消耗日志） */}
+        {/* Default Channel */}
         <Card className="mt-6">
           <CardHeader>
             <div className="space-y-1.5">
               <CardTitle className="flex items-center gap-2">
-                默认渠道
+                {t('defaultChannel')}
               </CardTitle>
               <CardDescription>
-                用于“账户管理”和“消耗日志”页面初次进入时默认选中的渠道（两个面板可单独配置）。
+                {t('defaultChannelDesc')}
               </CardDescription>
             </div>
           </CardHeader>
           <CardContent className="space-y-4">
             <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
               <div className="space-y-2">
-                <Label className="text-sm font-medium">账户管理</Label>
+                <Label className="text-sm font-medium">{t('accountManagement')}</Label>
                 <Select
                   value={accountsDefaultChannel ?? '__unset__'}
                   onValueChange={(value) =>
@@ -859,10 +862,10 @@ export default function SettingsPage() {
                   }
                 >
                   <SelectTrigger className="w-full" disabled={isUiDefaultChannelsLoading || isUiDefaultChannelsSaving}>
-                    <SelectValue placeholder="未设置（默认 Antigravity）" />
+                    <SelectValue placeholder={t("unset")} />
                   </SelectTrigger>
                   <SelectContent>
-                    <SelectItem value="__unset__">未设置（默认 Antigravity）</SelectItem>
+                    <SelectItem value="__unset__">{t("unset")}</SelectItem>
                     <SelectItem value="antigravity">Antigravity</SelectItem>
                     <SelectItem value="kiro">Kiro</SelectItem>
                     <SelectItem value="qwen">Qwen</SelectItem>
@@ -875,7 +878,7 @@ export default function SettingsPage() {
               </div>
 
               <div className="space-y-2">
-                <Label className="text-sm font-medium">消耗日志</Label>
+                <Label className="text-sm font-medium">{t("usageLogs")}</Label>
                 <Select
                   value={usageDefaultChannel ?? '__unset__'}
                   onValueChange={(value) =>
@@ -883,10 +886,10 @@ export default function SettingsPage() {
                   }
                 >
                   <SelectTrigger className="w-full" disabled={isUiDefaultChannelsLoading || isUiDefaultChannelsSaving}>
-                    <SelectValue placeholder="未设置（默认 Antigravity）" />
+                    <SelectValue placeholder={t("unset")} />
                   </SelectTrigger>
                   <SelectContent>
-                    <SelectItem value="__unset__">未设置（默认 Antigravity）</SelectItem>
+                    <SelectItem value="__unset__">{t("unset")}</SelectItem>
                     <SelectItem value="antigravity">Antigravity</SelectItem>
                     <SelectItem value="kiro">Kiro</SelectItem>
                     <SelectItem value="qwen">Qwen</SelectItem>
@@ -908,10 +911,10 @@ export default function SettingsPage() {
                 {isUiDefaultChannelsLoading ? (
                   <>
                     <MorphingSquare className="size-4 mr-2" />
-                    刷新中...
+                    {tc('refreshing')}
                   </>
                 ) : (
-                  '刷新'
+                  tc('refresh')
                 )}
               </Button>
               <Button
@@ -921,25 +924,25 @@ export default function SettingsPage() {
                 {isUiDefaultChannelsSaving ? (
                   <>
                     <MorphingSquare className="size-4 mr-2" />
-                    保存中...
+                    {tc('saving')}
                   </>
                 ) : (
-                  '保存'
+                  tc('save')
                 )}
               </Button>
             </div>
           </CardContent>
         </Card>
 
-        {/* CodexCLI 兜底服务 */}
+        {/* CodexCLI Fallback */}
         <Card className="mt-6">
           <CardHeader>
             <div className="space-y-1.5">
               <CardTitle className="flex items-center gap-2">
-                CodexCLI 兜底服务
+                {t("codexFallback")}
               </CardTitle>
               <CardDescription>
-                当 Codex 账号全部冻结/不可用时，自动转发到你配置的上游（程序会自动补全 <span className="font-mono">/responses</span>）。
+                {t('codexFallbackDesc')}
               </CardDescription>
             </div>
           </CardHeader>
@@ -948,9 +951,9 @@ export default function SettingsPage() {
               <table className="w-full text-sm">
                 <thead>
                   <tr className="border-b bg-muted/50">
-                    <th className="text-left p-3 font-medium">平台</th>
-                    <th className="text-left p-3 font-medium">基础URL</th>
-                    <th className="text-left p-3 font-medium">KEY</th>
+                    <th className="text-left p-3 font-medium">{t('platform')}</th>
+                    <th className="text-left p-3 font-medium">{t('baseUrl')}</th>
+                    <th className="text-left p-3 font-medium">{t('key')}</th>
                   </tr>
                 </thead>
                 <tbody>
@@ -973,7 +976,7 @@ export default function SettingsPage() {
                           type={showCodexFallbackKey ? 'text' : 'password'}
                           value={codexFallbackKey}
                           onChange={(e) => setCodexFallbackKey(e.target.value)}
-                          placeholder={codexFallbackHasKey ? (codexFallbackKeyMasked || '已保存') : '请输入KEY'}
+                          placeholder={codexFallbackHasKey ? (codexFallbackKeyMasked || t('keySaved')) : t('enterKey')}
                           className="font-mono text-sm"
                           disabled={isCodexFallbackLoading || isCodexFallbackSaving || isCodexFallbackClearing}
                         />
@@ -987,7 +990,7 @@ export default function SettingsPage() {
                             isCodexFallbackClearing ||
                             isCodexFallbackRevealing
                           }
-                          aria-label={showCodexFallbackKey ? '隐藏 KEY' : '查看 KEY'}
+                          aria-label={showCodexFallbackKey ? t('hideKey') : t('showKey')}
                         >
                           {isCodexFallbackRevealing ? (
                             <MorphingSquare className="size-4" />
@@ -1007,14 +1010,14 @@ export default function SettingsPage() {
                             isCodexFallbackClearing ||
                             isCodexFallbackRevealing
                           }
-                          aria-label="复制 KEY"
+                          aria-label={t('copyKey')}
                         >
                           <IconCopy className="size-4" />
                         </Button>
                       </div>
                       {codexFallbackHasKey && !codexFallbackKey.trim() && (
                         <p className="mt-2 text-xs text-muted-foreground">
-                          已保存 KEY。点击右侧“眼睛”可查看明文；留空并保存 = 不修改 KEY。
+                          {t('keySavedHint')}
                         </p>
                       )}
                     </td>
@@ -1032,10 +1035,10 @@ export default function SettingsPage() {
                 {isCodexFallbackClearing ? (
                   <>
                     <MorphingSquare className="size-4 mr-2" />
-                    清空中...
+                    {tc('clearing')}
                   </>
                 ) : (
-                  '清空'
+                  tc('clear')
                 )}
               </Button>
               <Button
@@ -1045,10 +1048,10 @@ export default function SettingsPage() {
                 {isCodexFallbackSaving ? (
                   <>
                     <MorphingSquare className="size-4 mr-2" />
-                    保存中...
+                    {tc('saving')}
                   </>
                 ) : (
-                  '保存'
+                  tc('save')
                 )}
               </Button>
             </div>
@@ -1061,10 +1064,10 @@ export default function SettingsPage() {
               <div className="flex items-center justify-between gap-3">
                 <div className="space-y-1.5">
                   <CardTitle className="flex items-center gap-2">
-                    Kiro 订阅层模型权限
+                    {t('kiroSubscription')}
                   </CardTitle>
                   <CardDescription>
-                    未配置时默认全部允许；启用白名单后按勾选模型限制。
+                    {t('kiroSubscriptionDesc')}
                   </CardDescription>
                 </div>
                 <Button
@@ -1076,34 +1079,34 @@ export default function SettingsPage() {
                   {isKiroConfigLoading ? (
                     <>
                       <MorphingSquare className="size-4 mr-2" />
-                      刷新中
+                      {tc('refreshing')}
                     </>
                   ) : (
-                    '刷新'
+                    tc('refresh')
                   )}
                 </Button>
               </div>
             </CardHeader>
             <CardContent className="space-y-6">
               <div className="space-y-2">
-                <Label className="text-sm font-medium">新增订阅层</Label>
+                <Label className="text-sm font-medium">{t('addSubscription')}</Label>
                 <div className="flex gap-2">
                   <Input
                     value={newSubscription}
                     onChange={(e) => setNewSubscription(e.target.value)}
-                    placeholder="例如：KIRO FREE"
+                    placeholder={t('subscriptionPlaceholder')}
                     disabled={savingSubscription !== null}
                   />
                   <Button
                     onClick={handleAddSubscription}
                     disabled={!newSubscription.trim() || savingSubscription !== null || kiroModels.length === 0}
                   >
-                    添加
+                    {tc('add')}
                   </Button>
                 </div>
                 {kiroModels.length === 0 && (
                   <div className="rounded-lg border border-yellow-500/20 bg-yellow-500/10 p-3 text-sm text-muted-foreground">
-                    暂时无法获取 Kiro 模型列表（可能需要加入 Beta），将无法启用/创建白名单。
+                    {t('noKiroModels')}
                   </div>
                 )}
               </div>
@@ -1117,13 +1120,13 @@ export default function SettingsPage() {
                           <div className="flex items-center gap-2">
                             <span className="font-mono text-sm">{rule.subscription}</span>
                             {rule.configured ? (
-                              <Badge>白名单</Badge>
+                              <Badge>{t('whitelist')}</Badge>
                             ) : (
-                              <Badge variant="secondary">默认全允许</Badge>
+                              <Badge variant="secondary">{t('defaultAllAllowed')}</Badge>
                             )}
                           </div>
                           <p className="text-xs text-muted-foreground">
-                            {rule.configured ? '仅允许勾选的模型' : '未配置：默认允许全部模型'}
+                            {rule.configured ? t('whitelistOnly') : t('notConfigured')}
                           </p>
                         </div>
 
@@ -1160,7 +1163,7 @@ export default function SettingsPage() {
                 </div>
               ) : (
                 <div className="text-sm text-muted-foreground">
-                  暂无订阅层记录，你可以手动添加。
+                  {t('noSubscriptions')}
                 </div>
               )}
             </CardContent>
@@ -1168,19 +1171,19 @@ export default function SettingsPage() {
         )}
       </div>
 
-      {/* 创建 API Key 弹窗 */}
+      {/* Create API Key Dialog */}
       <Dialog open={isCreateDialogOpen} onOpenChange={setIsCreateDialogOpen}>
         <DialogContent className="sm:max-w-[500px]">
           <DialogHeader>
-            <DialogTitle>创建API密钥</DialogTitle>
+            <DialogTitle>{t('createApiKey')}</DialogTitle>
           </DialogHeader>
 
           <div className="space-y-4 py-4">
             <div className="space-y-2">
-              <Label htmlFor="key-name">名称</Label>
+              <Label htmlFor="key-name">{t('keyNameLabel')}</Label>
               <Input
                 id="key-name"
-                placeholder="输入API密钥名称"
+                placeholder={t('keyNamePlaceholder')}
                 value={keyName}
                 onChange={(e) => setKeyName(e.target.value)}
                 maxLength={50}
@@ -1188,12 +1191,12 @@ export default function SettingsPage() {
             </div>
 
             <div className="space-y-3">
-              <Label>类型</Label>
+              <Label>{t('typeLabel')}</Label>
 
               {configTypeTotalPages > 1 && (
                 <div className="flex items-center justify-between">
                   <p className="text-xs text-muted-foreground">
-                    第 {configTypePage + 1} / {configTypeTotalPages} 页
+                    {tc('page', { current: configTypePage + 1, total: configTypeTotalPages })}
                   </p>
                   <div className="flex items-center gap-2">
                     <Button
@@ -1202,7 +1205,7 @@ export default function SettingsPage() {
                       size="icon"
                       onClick={() => setConfigTypePage((prev) => Math.max(0, prev - 1))}
                       disabled={configTypePage === 0}
-                      aria-label="上一页"
+                      aria-label={tc('previous')}
                     >
                       <IconChevronLeft className="size-4" />
                     </Button>
@@ -1214,7 +1217,7 @@ export default function SettingsPage() {
                         setConfigTypePage((prev) => Math.min(configTypeTotalPages - 1, prev + 1))
                       }
                       disabled={configTypePage >= configTypeTotalPages - 1}
-                      aria-label="下一页"
+                      aria-label={tc('next')}
                     >
                       <IconChevronRight className="size-4" />
                     </Button>
@@ -1241,10 +1244,10 @@ export default function SettingsPage() {
                 <div className="flex-1">
                   <div className="flex items-center justify-between">
                     <h3 className="font-semibold">Antigravity</h3>
-                    <Badge variant="secondary">默认</Badge>
+                    <Badge variant="secondary">{tc('default')}</Badge>
                   </div>
                   <p className="text-xs text-muted-foreground mt-1">
-                    使用Antigravity账号配额
+                    {t('antigravityDesc')}
                   </p>
                 </div>
               </label>
@@ -1272,7 +1275,7 @@ export default function SettingsPage() {
                     <h3 className="font-semibold">Kiro</h3>
                   </div>
                   <p className="text-xs text-muted-foreground mt-1">
-                    使用Kiro账号配额
+                    {t('kiroDesc')}
                   </p>
                 </div>
               </label>
@@ -1300,7 +1303,7 @@ export default function SettingsPage() {
                     <h3 className="font-semibold">Qwen</h3>
                   </div>
                   <p className="text-xs text-muted-foreground mt-1">
-                    使用Qwen账号配额
+                    {t('qwenDesc')}
                   </p>
                 </div>
               </label>
@@ -1328,7 +1331,7 @@ export default function SettingsPage() {
                     <h3 className="font-semibold">ZAI TTS</h3>
                   </div>
                   <p className="text-xs text-muted-foreground mt-1">
-                    用于调用 /v1/audio/speech（需先在“账户管理”添加 ZAI TTS 账号）
+                    {t('zaiTtsDesc')}
                   </p>
                 </div>
               </label>
@@ -1356,7 +1359,7 @@ export default function SettingsPage() {
                     <h3 className="font-semibold">ZAI Image</h3>
                   </div>
                   <p className="text-xs text-muted-foreground mt-1">
-                    用于调用 /v1/images/generations（model=glm-image，需先在“账户管理”添加 ZAI Image 账号）
+                    {t('zaiImageDesc')}
                   </p>
                 </div>
               </label>
@@ -1384,7 +1387,7 @@ export default function SettingsPage() {
                     <h3 className="font-semibold">Codex</h3>
                   </div>
                   <p className="text-xs text-muted-foreground mt-1">
-                    使用 Codex 账号池（fill-first）
+                    {t('codexDesc')}
                   </p>
                 </div>
               </label>
@@ -1412,7 +1415,7 @@ export default function SettingsPage() {
                     <h3 className="font-semibold">GeminiCLI</h3>
                   </div>
                   <p className="text-xs text-muted-foreground mt-1">
-                    使用 GeminiCLI（Cloud Code Assist）账号配额
+                    {t('geminiCliDesc')}
                   </p>
                 </div>
               </label>
@@ -1425,7 +1428,7 @@ export default function SettingsPage() {
               onClick={() => setIsCreateDialogOpen(false)}
               disabled={isGenerating}
             >
-              取消
+              {tc('cancel')}
             </Button>
             <Button
               onClick={handleGenerateKey}
@@ -1434,17 +1437,17 @@ export default function SettingsPage() {
               {isGenerating ? (
                 <>
                   <MorphingSquare className="size-4 mr-2" />
-                  创建中...
+                  {tc('creating')}
                 </>
               ) : (
-                '创建'
+                tc('create')
               )}
             </Button>
           </DialogFooter>
         </DialogContent>
       </Dialog>
 
-      {/* 修改 API Key 类型弹窗 */}
+      {/* Edit Key Type Dialog */}
       <Dialog
         open={isEditTypeDialogOpen}
         onOpenChange={(open) => {
@@ -1454,22 +1457,22 @@ export default function SettingsPage() {
       >
         <DialogContent className="sm:max-w-[500px]">
           <DialogHeader>
-            <DialogTitle>修改密钥类型</DialogTitle>
+            <DialogTitle>{t('editKeyType')}</DialogTitle>
             <DialogDescription>
-              {editingKey ? `密钥：${editingKey.name}` : '修改此密钥走的渠道类型'}
+              {editingKey ? t('editKeyDesc', { name: editingKey.name }) : t('editKeyChannelDesc')}
             </DialogDescription>
           </DialogHeader>
 
           <div className="space-y-4 py-4">
             <div className="space-y-2">
-              <Label>新类型</Label>
+              <Label>{t('newType')}</Label>
               <Select
                 value={editingConfigType}
                 onValueChange={(value) => setEditingConfigType(value as PluginAPIKey['config_type'])}
                 disabled={isUpdatingKeyType}
               >
                 <SelectTrigger className="w-full">
-                  <SelectValue placeholder="请选择类型" />
+                  <SelectValue placeholder={t('selectType')} />
                 </SelectTrigger>
                 <SelectContent>
                   <SelectItem value="antigravity">Antigravity</SelectItem>
@@ -1482,7 +1485,7 @@ export default function SettingsPage() {
                 </SelectContent>
               </Select>
               <p className="text-xs text-muted-foreground">
-                修改后，使用该密钥的请求会走新类型对应的渠道。
+                {t('editTypeHint')}
               </p>
             </div>
           </div>
@@ -1493,7 +1496,7 @@ export default function SettingsPage() {
               onClick={() => setIsEditTypeDialogOpen(false)}
               disabled={isUpdatingKeyType}
             >
-              取消
+              {tc('cancel')}
             </Button>
             <Button
               onClick={handleUpdateKeyType}
@@ -1506,17 +1509,17 @@ export default function SettingsPage() {
               {isUpdatingKeyType ? (
                 <>
                   <MorphingSquare className="size-4 mr-2" />
-                  保存中...
+                  {tc('saving')}
                 </>
               ) : (
-                '保存'
+                tc('save')
               )}
             </Button>
           </DialogFooter>
         </DialogContent>
       </Dialog>
 
-      {/* 查看 API Key 弹窗 */}
+      {/* View API Key Dialog */}
       <Dialog
         open={isViewKeyDialogOpen}
         onOpenChange={(open) => {
@@ -1529,21 +1532,21 @@ export default function SettingsPage() {
       >
         <DialogContent className="sm:max-w-[500px]">
           <DialogHeader>
-            <DialogTitle>查看API密钥</DialogTitle>
+            <DialogTitle>{t('viewApiKey')}</DialogTitle>
             <DialogDescription>
-              {viewingKey ? `密钥：${viewingKey.name}` : '查看并复制你的 API 密钥'}
+              {viewingKey ? t('viewKeyDesc', { name: viewingKey.name }) : t('viewAndCopyDesc')}
             </DialogDescription>
           </DialogHeader>
 
           <div className="space-y-4 py-4">
             <div className="space-y-2">
-              <Label>API密钥</Label>
+              <Label>{t('apiKeyLabel')}</Label>
               <div className="flex gap-2">
                 <Input
                   value={showViewingKeyValue ? (viewingKeyValue || '') : maskApiKey(viewingKeyValue || '')}
                   readOnly
                   className="font-mono text-sm"
-                  placeholder={isViewingKeyLoading ? '加载中...' : ''}
+                  placeholder={isViewingKeyLoading ? tc('loading') : ''}
                   disabled={isViewingKeyLoading}
                 />
                 <Button
@@ -1551,7 +1554,7 @@ export default function SettingsPage() {
                   size="icon"
                   onClick={() => setShowViewingKeyValue(!showViewingKeyValue)}
                   disabled={isViewingKeyLoading || !viewingKeyValue}
-                  aria-label={showViewingKeyValue ? '隐藏密钥' : '显示密钥'}
+                  aria-label={showViewingKeyValue ? t('hideKeyLabel') : t('showKeyLabel')}
                 >
                   {showViewingKeyValue ? (
                     <IconEyeOff className="size-4" />
@@ -1564,36 +1567,36 @@ export default function SettingsPage() {
                   size="icon"
                   onClick={() => handleCopyKey(viewingKeyValue)}
                   disabled={isViewingKeyLoading || !viewingKeyValue}
-                  aria-label="复制密钥"
+                  aria-label={t('copyKeyLabel')}
                 >
                   <IconCopy className="size-4" />
                 </Button>
               </div>
               <p className="text-xs text-muted-foreground">
-                建议仅在可信环境查看/复制密钥，避免在公共场景暴露。
+                {t('viewKeyHint')}
               </p>
             </div>
           </div>
 
           <DialogFooter>
-            <Button onClick={handleCloseViewKeyDialog}>关闭</Button>
+            <Button onClick={handleCloseViewKeyDialog}>{tc('close')}</Button>
           </DialogFooter>
         </DialogContent>
       </Dialog>
 
-      {/* API Key 成功弹窗 */}
+      {/* API Key Success Dialog */}
       <Dialog open={isDialogOpen} onOpenChange={setIsDialogOpen}>
         <DialogContent className="sm:max-w-[500px]">
           <DialogHeader>
-            <DialogTitle>生成成功</DialogTitle>
+            <DialogTitle>{t('generateSuccess')}</DialogTitle>
             <DialogDescription>
-              请妥善保管此密钥，避免泄露；后续可在密钥列表中再次查看/复制。
+              {t('generateSuccessDesc')}
             </DialogDescription>
           </DialogHeader>
 
           <div className="space-y-4 py-4">
             <div className="space-y-2">
-              <Label>API密钥</Label>
+              <Label>{t('apiKeyLabel')}</Label>
               <div className="flex gap-2">
                 <Input
                   value={showApiKey ? (newApiKey || '') : maskApiKey(newApiKey || '')}
@@ -1624,7 +1627,7 @@ export default function SettingsPage() {
 
           <DialogFooter>
             <Button onClick={handleCloseDialog}>
-              我已保存
+              {t('iSaved')}
             </Button>
           </DialogFooter>
         </DialogContent>

@@ -2,6 +2,7 @@
 
 import { useEffect, useState, useRef } from 'react';
 import { useRouter } from 'next/navigation';
+import { useTranslations } from 'next-intl';
 import { getCurrentUser, joinBeta, logout, type UserResponse } from '@/lib/api';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
@@ -28,6 +29,8 @@ export default function ProfilePage() {
   const [isLoading, setIsLoading] = useState(true);
   const [isJoiningBeta, setIsJoiningBeta] = useState(false);
   const [showConfirmDialog, setShowConfirmDialog] = useState(false);
+  const t = useTranslations('profile');
+  const tc = useTranslations('common');
 
   useEffect(() => {
     loadUserInfo();
@@ -39,8 +42,8 @@ export default function ProfilePage() {
       setUser(userData);
     } catch (err) {
       toasterRef.current?.show({
-        title: '加载失败',
-        message: err instanceof Error ? err.message : '加载用户信息失败',
+        title: t('loadFailed'),
+        message: err instanceof Error ? err.message : t('loadUserFailed'),
         variant: 'error',
         position: 'top-right',
       });
@@ -59,17 +62,17 @@ export default function ProfilePage() {
     try {
       const result = await joinBeta();
       toasterRef.current?.show({
-        title: '加入成功',
+        title: t('joinSuccess'),
         message: result.message,
         variant: 'success',
         position: 'top-right',
       });
-      // 刷新用户信息
+      // Refresh user info
       await loadUserInfo();
     } catch (err) {
       toasterRef.current?.show({
-        title: '加入失败',
-        message: err instanceof Error ? err.message : '加入Beta计划失败',
+        title: t('joinFailed'),
+        message: err instanceof Error ? err.message : t('joinBetaFailed'),
         variant: 'error',
         position: 'top-right',
       });
@@ -82,20 +85,20 @@ export default function ProfilePage() {
     try {
       await logout();
       toasterRef.current?.show({
-        title: '退出成功',
-        message: '您已成功退出登录',
+        title: t('logoutSuccess'),
+        message: t('logoutSuccessMsg'),
         variant: 'success',
         position: 'top-right',
       });
       router.push('/auth');
     } catch (err) {
       console.error('Logout failed:', err);
-      // 即使后端登出失败,也清除本地数据并跳转
+      // Even if backend logout fails, clear local data and redirect
       localStorage.removeItem('access_token');
       localStorage.removeItem('user');
       toasterRef.current?.show({
-        title: '退出成功',
-        message: '您已成功退出登录',
+        title: t('logoutSuccess'),
+        message: t('logoutSuccessMsg'),
         variant: 'success',
         position: 'top-right',
       });
@@ -103,16 +106,17 @@ export default function ProfilePage() {
     }
   };
 
-  // 获取信任等级显示文本
+  // Get trust level display text
   const getTrustLevelText = (level: number) => {
-    const levels: Record<number, string> = {
-      0: '新用户',
-      1: '基础用户',
-      2: '成员',
-      3: '正式成员',
-      4: '领导者',
+    const key = `trustLevel${level}` as const;
+    const keys: Record<number, string> = {
+      0: t('trustLevel0'),
+      1: t('trustLevel1'),
+      2: t('trustLevel2'),
+      3: t('trustLevel3'),
+      4: t('trustLevel4'),
     };
-    return levels[level] || `等级 ${level}`;
+    return keys[level] || t('trustLevelN', { level });
   };
 
   // 获取信任等级颜色
@@ -135,7 +139,7 @@ export default function ProfilePage() {
   if (isLoading) {
     return (
       <div className="flex items-center justify-center min-h-screen">
-        <MorphingSquare message="加载中..." />
+        <MorphingSquare message={tc('loading')} />
       </div>
     );
   }
@@ -165,12 +169,12 @@ export default function ProfilePage() {
                     {getTrustLevelText(user.trust_level)}
                   </Badge>
                   {user.is_active ? (
-                    <Badge variant="default">活跃</Badge>
+                    <Badge variant="default">{t('active')}</Badge>
                   ) : (
-                    <Badge variant="secondary">未激活</Badge>
+                    <Badge variant="secondary">{t('inactive')}</Badge>
                   )}
                   {user.is_silenced && (
-                    <Badge variant="destructive">禁言中</Badge>
+                    <Badge variant="destructive">{t('silenced')}</Badge>
                   )}
                   {user.beta === 1 && (
                     <Badge1 variant="turbo">
@@ -181,12 +185,12 @@ export default function ProfilePage() {
               </div>
             </div>
 
-            {/* 详细信息 */}
+            {/* Detail info */}
             <div className="space-y-4 pt-4 border-t">
               <div className="flex items-center gap-3 text-sm">
                 <IconUser className="size-5 text-muted-foreground" />
                 <div>
-                  <div className="font-medium">用户 ID</div>
+                  <div className="font-medium">{t('userId')}</div>
                   <div className="text-muted-foreground">{user.id}</div>
                 </div>
               </div>
@@ -194,9 +198,9 @@ export default function ProfilePage() {
               <div className="flex items-center gap-3 text-sm">
                 <IconShield className="size-5 text-muted-foreground" />
                 <div>
-                  <div className="font-medium">信任等级</div>
+                  <div className="font-medium">{t('trustLevel')}</div>
                   <div className="text-muted-foreground">
-                    等级 {user.trust_level} - {getTrustLevelText(user.trust_level)}
+                    {t('trustLevelValue', { level: user.trust_level, text: getTrustLevelText(user.trust_level) })}
                   </div>
                 </div>
               </div>
@@ -204,9 +208,9 @@ export default function ProfilePage() {
               <div className="flex items-center gap-3 text-sm">
                 <IconCalendar className="size-5 text-muted-foreground" />
                 <div>
-                  <div className="font-medium">账号创建时间</div>
+                  <div className="font-medium">{t('createdAt')}</div>
                   <div className="text-muted-foreground">
-                    {new Date(user.created_at).toLocaleString('zh-CN')}
+                    {new Date(user.created_at).toLocaleString()}
                   </div>
                 </div>
               </div>
@@ -215,9 +219,9 @@ export default function ProfilePage() {
                 <div className="flex items-center gap-3 text-sm">
                   <IconClock className="size-5 text-muted-foreground" />
                   <div>
-                    <div className="font-medium">最后登录时间</div>
+                    <div className="font-medium">{t('lastLogin')}</div>
                     <div className="text-muted-foreground">
-                      {new Date(user.last_login_at).toLocaleString('zh-CN')}
+                      {new Date(user.last_login_at).toLocaleString()}
                     </div>
                   </div>
                 </div>
@@ -229,30 +233,30 @@ export default function ProfilePage() {
         {user?.beta !== 1 && (
           <Card className="mt-6 border-dashed">
             <CardHeader>
-              <CardTitle>Beta</CardTitle>
+              <CardTitle>{t('betaTitle')}</CardTitle>
             </CardHeader>
             <CardContent>
               <p className="text-sm text-muted-foreground mb-3">
-                我们推出了 Beta 计划，加入此计划后，您将获得部分预览功能的访问权限，这些功能可能尚不稳定，我们亦不会对因此产生的问题负责。
+                {t('betaDesc')}
               </p>
               <Button
                 onClick={handleJoinBetaClick}
                 className="cursor-pointer"
               >
-                加入 Beta 计划
+                {t('joinBeta')}
               </Button>
             </CardContent>
           </Card>
         )}
 
-        {/* 退出登录卡片 */}
+        {/* Logout card */}
         <Card className="mt-6">
           <CardHeader>
-            <CardTitle className="text-destructive">账号操作</CardTitle>
+            <CardTitle className="text-destructive">{t('accountActions')}</CardTitle>
           </CardHeader>
           <CardContent>
             <p className="text-sm text-muted-foreground mb-3">
-              退出登录后，您需要重新输入凭证才能访问您的账户。
+              {t('logoutDesc')}
             </p>
             <Button
               variant="destructive"
@@ -260,18 +264,18 @@ export default function ProfilePage() {
               className="cursor-pointer"
             >
               <IconLogout className="mr-2 size-4" />
-              退出登录
+              {t('logout')}
             </Button>
           </CardContent>
         </Card>
 
-        {/* 确认对话框 */}
+        {/* Confirm dialog */}
         <Dialog open={showConfirmDialog} onOpenChange={setShowConfirmDialog}>
           <DialogContent>
             <DialogHeader>
-              <DialogTitle>确认加入 Beta 计划</DialogTitle>
+              <DialogTitle>{t('confirmJoinBeta')}</DialogTitle>
               <DialogDescription>
-                一旦加入 Beta 计划，在新功能完全推出之前将无法退出。Beta 功能可能不稳定，确认继续吗？
+                {t('confirmJoinBetaDesc')}
               </DialogDescription>
             </DialogHeader>
             <DialogFooter>
@@ -282,14 +286,14 @@ export default function ProfilePage() {
                 size="lg"
                 className='cursor-pointer'
               >
-                取消
+                {tc('cancel')}
               </Button>
               <StatefulButton
                 onClick={handleConfirmJoinBeta}
                 disabled={isJoiningBeta}
                 className='cursor-pointer'
               >
-                确认加入
+                {t('confirmJoin')}
               </StatefulButton>
             </DialogFooter>
           </DialogContent>

@@ -89,7 +89,7 @@ export function ImagePreview({ children, src }: ImagePreviewProps) {
               type="button"
               className="absolute bottom-2 right-2 size-8 opacity-0 group-hover:opacity-100 transition-opacity shadow-md rounded-md bg-secondary text-secondary-foreground hover:bg-secondary/80 inline-flex items-center justify-center"
               onClick={handleDownload}
-              title="下载图片"
+              title="Download image"
             >
               <DownloadIcon className="size-4" />
             </button>

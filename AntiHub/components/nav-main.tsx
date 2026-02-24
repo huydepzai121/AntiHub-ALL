@@ -3,6 +3,7 @@
 import { useState } from "react"
 import Link from "next/link"
 import { IconCirclePlusFilled, type Icon } from "@tabler/icons-react"
+import { useTranslations } from "next-intl"
 
 import {
   SidebarGroup,
@@ -23,6 +24,7 @@ export function NavMain({
   }[]
 }) {
   const [isDrawerOpen, setIsDrawerOpen] = useState(false)
+  const t = useTranslations('common')
 
   return (
     <>
@@ -31,12 +33,12 @@ export function NavMain({
           <SidebarMenu>
             <SidebarMenuItem className="flex items-center gap-2">
               <SidebarMenuButton
-                tooltip="添加账号"
+                tooltip={t('addAccount')}
                 onClick={() => setIsDrawerOpen(true)}
                 className="bg-primary text-primary-foreground hover:bg-primary/90 hover:text-primary-foreground active:bg-primary/90 active:text-primary-foreground min-w-8 duration-200 ease-linear cursor-pointer"
               >
                 <IconCirclePlusFilled />
-                <span>添加账号</span>
+                <span>{t('addAccount')}</span>
               </SidebarMenuButton>
             </SidebarMenuItem>
           </SidebarMenu>

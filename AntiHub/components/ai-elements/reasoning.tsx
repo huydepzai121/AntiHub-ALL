@@ -12,6 +12,7 @@ import type { ComponentProps } from "react";
 import { createContext, memo, useContext, useEffect, useState } from "react";
 import { Streamdown } from "streamdown";
 import { Shimmer } from "./shimmer";
+import { useTranslations } from "next-intl";
 
 type ReasoningContextValue = {
   isStreaming: boolean;
@@ -113,19 +114,20 @@ export const Reasoning = memo(
 
 export type ReasoningTriggerProps = ComponentProps<typeof CollapsibleTrigger>;
 
-const getThinkingMessage = (isStreaming: boolean, duration?: number) => {
+const getThinkingMessage = (isStreaming: boolean, t: ReturnType<typeof useTranslations>, duration?: number) => {
   if (isStreaming || duration === 0) {
-    return <Shimmer duration={1}>正在思考中</Shimmer>;
+    return <Shimmer duration={1}>{t('thinking')}</Shimmer>;
   }
   if (duration === undefined) {
-    return <p>已完成思考</p>;
+    return <p>{t('doneThinking')}</p>;
   }
-  return <p>思考了 {duration} 秒</p>;
+  return <p>{t('thoughtFor', { seconds: duration })}</p>;
 };
 
 export const ReasoningTrigger = memo(
   ({ className, children, ...props }: ReasoningTriggerProps) => {
     const { isStreaming, isOpen, duration } = useReasoning();
+    const t = useTranslations('ai');
 
     return (
       <CollapsibleTrigger
@@ -138,7 +140,7 @@ export const ReasoningTrigger = memo(
         {children ?? (
           <>
             <BrainIcon className="size-4" />
-            {getThinkingMessage(isStreaming, duration)}
+            {getThinkingMessage(isStreaming, t, duration)}
             <ChevronDownIcon
               className={cn(
                 "size-4 transition-transform",

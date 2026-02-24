@@ -8,6 +8,7 @@ import {
   IconSettings,
   IconUserCircle
 } from "@tabler/icons-react"
+import { useTranslations } from "next-intl"
 import { NavMain } from "@/components/nav-main"
 import { NavSecondary } from "@/components/nav-secondary"
 import { NavUser } from "@/components/nav-user"
@@ -22,57 +23,51 @@ import {
 } from "@/components/ui/sidebar"
 import { getStoredUser } from "@/lib/api"
 
-const data = {
-  user: {
-    name: "antihub",
-    email: "antihub@example.com",
-    avatar: "/avatars/shadcn.jpg",
-  },
-  navMain: [
+export function AppSidebar({ ...props }: React.ComponentProps<typeof Sidebar>) {
+  const t = useTranslations("nav")
+  const [user, setUser] = React.useState({
+    name: t("guest"),
+    email: t("notLoggedIn"),
+    avatar: "/logo_light.png",
+  })
+
+  const navMain = [
     {
-      title: "仪表板",
+      title: t("dashboard"),
       url: "/dashboard",
       icon: IconDashboard,
     },
     {
-      title: "账号管理",
+      title: t("accounts"),
       url: "/dashboard/accounts",
       icon: IconListDetails,
     },
     {
-      title: "用量统计",
+      title: t("analytics"),
       url: "/dashboard/analytics",
       icon: IconChartBar,
     }
-  ],
-  navSecondary: [
+  ]
+
+  const navSecondary = [
     {
-      title: "设置",
+      title: t("settings"),
       url: "/dashboard/settings",
       icon: IconSettings,
     },
     {
-      title: "用户信息",
+      title: t("profile"),
       url: "/dashboard/profile",
       icon: IconUserCircle,
     }
   ]
-}
-
-export function AppSidebar({ ...props }: React.ComponentProps<typeof Sidebar>) {
-  const [user, setUser] = React.useState({
-    name: "访客",
-    email: "未登录",
-    avatar: "/logo_light.png",
-  })
 
   React.useEffect(() => {
-    // 从 localStorage 读取用户信息
     const storedUser = getStoredUser()
     if (storedUser) {
       setUser({
         name: storedUser.username,
-        email: storedUser.username, // 如果后端没有 email,使用 username
+        email: storedUser.username,
         avatar: storedUser.avatar_url || "/logo_light.png",
       })
     }
@@ -100,8 +95,8 @@ export function AppSidebar({ ...props }: React.ComponentProps<typeof Sidebar>) {
         </SidebarMenu>
       </SidebarHeader>
       <SidebarContent>
-        <NavMain items={data.navMain} />
-        <NavSecondary items={data.navSecondary} className="mt-auto" />
+        <NavMain items={navMain} />
+        <NavSecondary items={navSecondary} className="mt-auto" />
       </SidebarContent>
       <SidebarFooter>
         <NavUser user={user} />

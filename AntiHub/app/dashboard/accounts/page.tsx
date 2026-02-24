@@ -3055,7 +3055,7 @@ export default function AccountsPage() {
           <DialogHeader className="px-4 pt-6 pb-2 md:px-6 text-left">
             <DialogTitle className="text-left">{t('quotaDetails')}</DialogTitle>
             <DialogDescription className="break-all text-left">
-              {t('accountIdLabel', { id: currentAccount?.cookie_id })}
+              {t('accountIdLabel', { id: currentAccount?.cookie_id ?? '' })}
             </DialogDescription>
           </DialogHeader>
 
@@ -3713,7 +3713,7 @@ export default function AccountsPage() {
           <DialogHeader className="px-4 pt-6 pb-2 md:px-6 text-left">
             <DialogTitle className="text-left">{t('codexWhamWindow')}</DialogTitle>
             <DialogDescription className="break-all text-left">
-              {t('accountIdLabel', { id: codexWhamAccount?.account_id })}
+              {t('accountIdLabel', { id: codexWhamAccount?.account_id ?? '' })}
             </DialogDescription>
           </DialogHeader>
 
