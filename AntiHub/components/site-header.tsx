@@ -1,10 +1,10 @@
 'use client';
 
 import { usePathname } from "next/navigation"
-import { Button } from "@/components/ui/button"
 import { Separator } from "@/components/ui/separator"
 import { SidebarTrigger } from "@/components/ui/sidebar"
 import { AnimatedThemeToggler } from "@/components/ui/animated-theme-toggler"
+import { LanguageSwitcher } from "@/components/language-switcher"
 
 // 页面标题映射
 const PAGE_TITLES: Record<string, string> = {
@@ -29,6 +29,7 @@ export function SiteHeader() {
         />
         <h1 className="text-base font-medium">{title}</h1>
         <div className="ml-auto flex items-center gap-2">
+          <LanguageSwitcher />
           <AnimatedThemeToggler />
         </div>
       </div>
