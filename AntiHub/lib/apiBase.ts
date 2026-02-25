@@ -1,6 +1,6 @@
 const DEFAULT_DEV_API_BASE_URL = 'http://localhost:8000';
 const DEFAULT_PROD_PUBLIC_API_BASE_URL = '/backend';
-const DEFAULT_PROD_BACKEND_INTERNAL_URL = 'http://antihub-backend:8000';
+const DEFAULT_PROD_BACKEND_INTERNAL_URL = 'http://backend:8000';
 
 function isAbsoluteUrl(value: string): boolean {
   return /^https?:\/\//i.test(value);
@@ -25,7 +25,7 @@ function normalizeInternalBaseUrl(value: string | undefined): string | undefined
   if (isAbsoluteUrl(normalized)) return normalized;
   if (normalized.startsWith('/')) return undefined;
 
-  // 兼容只填 host:port 的情况：antihub-backend:8000 -> http://antihub-backend:8000
+  // 兼容只填 host:port 的情况：backend:8000 -> http://backend:8000
   return `http://${normalized}`;
 }
 
