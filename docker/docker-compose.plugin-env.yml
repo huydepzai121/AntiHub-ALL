@@ -6,7 +6,6 @@ services:
     build:
       context: ../AntiHub-plugin
       dockerfile: Dockerfile
-    container_name: antihub-plugin-env
     environment:
       # 旧 plugin DB 连接信息（Env Exporter 读取并通过 HTTP 返回给 Backend）
       # 支持两套命名：DB_*（推荐）与 PLUGIN_DB_*（兼容旧部署）

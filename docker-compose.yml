@@ -3,7 +3,6 @@ services:
     build:
       context: ./AntiHub
       dockerfile: Dockerfile
-    container_name: antihub-web
     environment:
       NODE_ENV: production
       # Cookie 协议（影响 Set-Cookie 的 Secure 属性）：默认 HTTPS；用 IP 直连（HTTP）时改成 HTTP
@@ -22,7 +21,6 @@ services:
     build:
       context: ./AntiHub-Backend
       dockerfile: Dockerfile
-    container_name: antihub-backend
     command: ["sh", "-c", "alembic upgrade heads && exec uvicorn app.main:app --host 0.0.0.0 --port 8000"]
     environment:
       APP_ENV: production
@@ -95,18 +93,17 @@ services:
       redis:
         condition: service_started
     ports:
-      - "127.0.0.1:${BACKEND_PORT:-8000}:8000"
+      - "127.0.0.1:${BACKEND_PORT:-8008}:8000"
     restart: unless-stopped
 
   postgres:
     image: postgres:18.1-alpine
-    container_name: antihub-postgres
     environment:
       POSTGRES_USER: ${POSTGRES_USER:-antihub}
       POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-please-change-me}
       POSTGRES_DB: ${POSTGRES_DB:-antihub}
     ports:
-      - "127.0.0.1:${POSTGRES_PORT:-5432}:5432"
+      - "127.0.0.1:${POSTGRES_PORT:-15432}:5432"
     volumes:
       - antihub_postgres_data:/var/lib/postgresql/data
     healthcheck:
@@ -118,7 +115,6 @@ services:
 
   redis:
     image: redis:7-alpine
-    container_name: antihub-redis
     command: redis-server --appendonly yes
     volumes:
       - antihub_redis_data:/data
