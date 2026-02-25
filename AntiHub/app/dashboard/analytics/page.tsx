@@ -50,6 +50,7 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip';
 import Toaster, { type ToasterRef } from '@/components/ui/toast';
 import { Gemini, OpenAI, Qwen } from '@lobehub/icons';
+import { useTranslations } from 'next-intl';
 
 type ConfigType =
   | 'antigravity'
@@ -63,6 +64,8 @@ type ConfigType =
 const PAGE_SIZE = 50;
 
 export default function AnalyticsPage() {
+  const t = useTranslations('analytics');
+  const tc = useTranslations('common');
   const toasterRef = useRef<ToasterRef>(null);
 
   const [requestStats, setRequestStats] = useState<RequestUsageStats | null>(null);
@@ -113,8 +116,8 @@ export default function AnalyticsPage() {
         setRequestTotalRecords(logsData.pagination.total);
       } catch (err) {
         toasterRef.current?.show({
-          title: '加载失败',
-          message: err instanceof Error ? err.message : '加载数据失败',
+          title: tc('loadFailed'),
+          message: err instanceof Error ? err.message : tc('loadDataFailed'),
           variant: 'error',
           position: 'top-right',
         });
@@ -166,8 +169,8 @@ export default function AnalyticsPage() {
       }
     } catch (err) {
       toasterRef.current?.show({
-        title: '获取失败',
-        message: err instanceof Error ? err.message : '获取请求体失败',
+        title: t('fetchFailed'),
+        message: err instanceof Error ? err.message : t('fetchBodyFailed'),
         variant: 'error',
         position: 'top-right',
       });
@@ -223,7 +226,7 @@ export default function AnalyticsPage() {
       <div className="flex flex-col gap-4 py-4 md:gap-6 md:py-6">
         <div className="px-4 lg:px-6">
           <div className="flex items-center justify-center min-h-screen">
-            <MorphingSquare message="加载中..." />
+            <MorphingSquare message={tc('loading')} />
           </div>
         </div>
       </div>
@@ -333,25 +336,25 @@ export default function AnalyticsPage() {
 
         <Card className="mb-6">
           <CardHeader>
-            <CardTitle>请求统计</CardTitle>
+            <CardTitle>{t('requestStats')}</CardTitle>
             <CardDescription>
-              统计本系统记录的 {requestProviderLabel} 调用（成功与失败都会记录），可在下方请求记录中点击「查看」查看请求头/请求体
+              {t('requestStatsDesc', { provider: requestProviderLabel })}
             </CardDescription>
           </CardHeader>
           <CardContent>
             {isLoadingRequests ? (
               <div className="flex items-center justify-center h-40">
-                <MorphingSquare message="加载中..." />
+                <MorphingSquare message={tc('loading')} />
               </div>
             ) : requestStats ? (
               <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                 <div className="space-y-2">
-                  <p className="text-sm text-muted-foreground">总请求数</p>
+                  <p className="text-sm text-muted-foreground">{t('totalRequests')}</p>
                   <p className="text-2xl font-bold">{(requestStats.total_requests || 0).toLocaleString()}</p>
                 </div>
 
                 <div className="space-y-2">
-                  <p className="text-sm text-muted-foreground">{activeTab === 'zai-image' ? '总次数' : '总 Tokens'}</p>
+                  <p className="text-sm text-muted-foreground">{activeTab === 'zai-image' ? t('totalCount') : t('totalTokens')}</p>
                   {activeTab === 'zai-image' ? (
                     <p className="text-2xl font-bold">
                       {(requestStats.total_quota_consumed || 0).toLocaleString()}
@@ -374,15 +377,15 @@ export default function AnalyticsPage() {
                                 variant="secondary"
                                 className="h-5 px-1.5 text-[10px] leading-4 cursor-default select-none"
                               >
-                                明细
+                                {t('detail')}
                               </Badge>
                             </TooltipTrigger>
                             <TooltipContent sideOffset={6} className="max-w-[260px]">
                               <div className="space-y-1">
-                                <div className="font-mono">输入 {uncachedInputTokens.toLocaleString()}</div>
-                                <div className="font-mono">缓存 {cachedTokens.toLocaleString()}</div>
-                                <div className="font-mono">输出 {outputTokens.toLocaleString()}</div>
-                                <div className="pt-1 border-t border-background/20 font-mono">合计 {sum.toLocaleString()}</div>
+                                <div className="font-mono">{t('input')} {uncachedInputTokens.toLocaleString()}</div>
+                                <div className="font-mono">{t('cached')} {cachedTokens.toLocaleString()}</div>
+                                <div className="font-mono">{t('output')} {outputTokens.toLocaleString()}</div>
+                                <div className="pt-1 border-t border-background/20 font-mono">{t('total')} {sum.toLocaleString()}</div>
                               </div>
                             </TooltipContent>
                           </Tooltip>
@@ -393,20 +396,20 @@ export default function AnalyticsPage() {
                 </div>
 
                 <div className="space-y-2">
-                  <p className="text-sm text-muted-foreground">成功 / 失败</p>
+                  <p className="text-sm text-muted-foreground">{t('successFail')}</p>
                   <p className="text-2xl font-bold">
                     {(requestStats.success_requests || 0).toLocaleString()} / {(requestStats.failed_requests || 0).toLocaleString()}
                   </p>
                 </div>
 
                 <div className="space-y-2">
-                  <p className="text-sm text-muted-foreground">平均耗时</p>
+                  <p className="text-sm text-muted-foreground">{t('avgDuration')}</p>
                   <p className="text-2xl font-bold">{Math.round(requestStats.avg_duration_ms || 0).toLocaleString()}ms</p>
                 </div>
               </div>
             ) : (
               <div className="text-center py-12 text-muted-foreground">
-                <p className="text-sm">暂无统计数据</p>
+                <p className="text-sm">{t('noStats')}</p>
               </div>
             )}
           </CardContent>
@@ -414,21 +417,21 @@ export default function AnalyticsPage() {
 
         <Card>
           <CardHeader>
-            <CardTitle>请求记录</CardTitle>
-            <CardDescription>共 {requestTotalRecords} 条请求记录</CardDescription>
+            <CardTitle>{t('requestLogs')}</CardTitle>
+            <CardDescription>{t('totalRecords', { count: requestTotalRecords })}</CardDescription>
           </CardHeader>
           <CardContent>
             {isLoadingRequests ? (
               <div className="flex items-center justify-center h-40">
-                <MorphingSquare message="加载中..." />
+                <MorphingSquare message={tc('loading')} />
               </div>
             ) : requestLogs.length === 0 ? (
               <div className="text-center py-12 text-muted-foreground">
-                <p className="text-lg mb-2">暂无请求记录</p>
+                <p className="text-lg mb-2">{t('noLogs')}</p>
                 <p className="text-sm">
                   {activeTab === 'zai-image'
-                    ? `先用 ${requestProviderLabel} 生成一张图吧！`
-                    : `先用 ${requestProviderLabel} 发起一次对话吧！`}
+                    ? t('noLogsHintImage', { provider: requestProviderLabel })
+                    : t('noLogsHintChat', { provider: requestProviderLabel })}
                 </p>
               </div>
             ) : (
@@ -437,27 +440,27 @@ export default function AnalyticsPage() {
                   <Table>
                     <TableHeader>
                       <TableRow>
-                        <TableHead className="min-w-[90px]">状态</TableHead>
-                        <TableHead className="min-w-[160px]">模型</TableHead>
+                        <TableHead className="min-w-[90px]">{t('status')}</TableHead>
+                        <TableHead className="min-w-[160px]">{t('model')}</TableHead>
                         {activeTab === 'zai-tts' && (
                           <>
-                            <TableHead className="min-w-[140px]">音色ID</TableHead>
-                            <TableHead className="min-w-[140px]">账号ID</TableHead>
+                            <TableHead className="min-w-[140px]">{t('voiceId')}</TableHead>
+                            <TableHead className="min-w-[140px]">{t('accountId')}</TableHead>
                           </>
                         )}
                         {activeTab === 'zai-image' ? (
-                          <TableHead className="min-w-[110px]">次数</TableHead>
+                          <TableHead className="min-w-[110px]">{t('count')}</TableHead>
                         ) : (
                           <>
-                            <TableHead className="min-w-[110px]">Input</TableHead>
-                            <TableHead className="min-w-[110px]">Output</TableHead>
-                            <TableHead className="min-w-[110px]">Total</TableHead>
+                            <TableHead className="min-w-[110px]">{t('input')}</TableHead>
+                            <TableHead className="min-w-[110px]">{t('output')}</TableHead>
+                            <TableHead className="min-w-[110px]">{t('total')}</TableHead>
                           </>
                         )}
-                        <TableHead className="min-w-[100px]">耗时</TableHead>
-                        <TableHead className="min-w-[160px]">时间</TableHead>
-                        <TableHead className="min-w-[240px]">错误</TableHead>
-                        <TableHead className="min-w-[80px]">操作</TableHead>
+                        <TableHead className="min-w-[100px]">{t('duration')}</TableHead>
+                        <TableHead className="min-w-[160px]">{t('time')}</TableHead>
+                        <TableHead className="min-w-[240px]">{t('errorCol')}</TableHead>
+                        <TableHead className="min-w-[80px]">{t('actions')}</TableHead>
                       </TableRow>
                     </TableHeader>
                     <TableBody>
@@ -465,7 +468,7 @@ export default function AnalyticsPage() {
                         <TableRow key={log.id}>
                           <TableCell>
                             <Badge variant={log.success ? 'secondary' : 'destructive'}>
-                              {log.success ? '成功' : '失败'}
+                              {log.success ? t('success') : t('failed')}
                             </Badge>
                           </TableCell>
                           <TableCell>
@@ -512,7 +515,7 @@ export default function AnalyticsPage() {
                             {(log.duration_ms || 0).toLocaleString()}ms
                           </TableCell>
                           <TableCell className="text-sm whitespace-nowrap">
-                            {log.created_at ? new Date(log.created_at).toLocaleString('zh-CN') : '-'}
+                            {log.created_at ? new Date(log.created_at).toLocaleString() : '-'}
                           </TableCell>
                           <TableCell className="text-sm">
                             <div className="max-w-[360px] truncate" title={log.error_message || ''}>
@@ -526,7 +529,7 @@ export default function AnalyticsPage() {
                               className="h-7 px-2 text-xs"
                               onClick={() => handleViewRequestBody(log.id)}
                             >
-                              查看
+                              {tc('view')}
                             </Button>
                           </TableCell>
                         </TableRow>
@@ -596,19 +599,19 @@ export default function AnalyticsPage() {
       <Drawer open={isDrawerOpen} onOpenChange={setIsDrawerOpen} direction="right">
         <DrawerContent className="w-full sm:max-w-2xl">
           <DrawerHeader>
-            <DrawerTitle>请求详情</DrawerTitle>
-            <DrawerDescription>日志 ID: {selectedLogId}</DrawerDescription>
+            <DrawerTitle>{t('requestDetail')}</DrawerTitle>
+            <DrawerDescription>{t('logId', { id: selectedLogId ?? '' })}</DrawerDescription>
           </DrawerHeader>
           <div className="flex-1 overflow-auto px-4">
             {isLoadingBody ? (
               <div className="flex items-center justify-center h-40">
-                <MorphingSquare message="加载中..." />
+                <MorphingSquare message={tc('loading')} />
               </div>
             ) : (
               <Tabs defaultValue="body" className="w-full">
                 <TabsList className="mb-2">
-                  <TabsTrigger value="headers">请求头</TabsTrigger>
-                  <TabsTrigger value="body">请求体</TabsTrigger>
+                  <TabsTrigger value="headers">{t('requestHeaders')}</TabsTrigger>
+                  <TabsTrigger value="body">{t('requestBody')}</TabsTrigger>
                 </TabsList>
 
                 <TabsContent value="headers">
@@ -618,7 +621,7 @@ export default function AnalyticsPage() {
                     </pre>
                   ) : (
                     <div className="text-center py-12 text-muted-foreground">
-                      <p className="text-sm">无请求头数据</p>
+                      <p className="text-sm">{t('noHeaders')}</p>
                     </div>
                   )}
                 </TabsContent>
@@ -630,7 +633,7 @@ export default function AnalyticsPage() {
                     </pre>
                   ) : (
                     <div className="text-center py-12 text-muted-foreground">
-                      <p className="text-sm">无请求体数据</p>
+                      <p className="text-sm">{t('noBody')}</p>
                     </div>
                   )}
                 </TabsContent>
@@ -639,7 +642,7 @@ export default function AnalyticsPage() {
           </div>
           <DrawerFooter>
             <DrawerClose asChild>
-              <Button variant="outline">关闭</Button>
+              <Button variant="outline">{tc('close')}</Button>
             </DrawerClose>
           </DrawerFooter>
         </DrawerContent>

@@ -5,6 +5,7 @@ import { motion } from 'framer-motion';
 import { Button } from './button';
 import Link from 'next/link';
 import { useRouter, useSearchParams } from 'next/navigation';
+import { useTranslations } from 'next-intl';
 
 import {
   AtSignIcon,
@@ -14,13 +15,10 @@ import { Input } from './input';
 import { login, isAuthenticated } from '@/lib/api';
 import { MorphingSquare } from './morphing-square';
 
-const ERROR_MESSAGES: Record<string, string> = {
-  'missing_token': '缺少访问令牌',
-};
-
 export function AuthPage() {
 	const router = useRouter();
 	const searchParams = useSearchParams();
+	const t = useTranslations('auth');
   const [username, setUsername] = useState('');
   const [password, setPassword] = useState('');
   const [isLoading, setIsLoading] = useState(false);
@@ -52,9 +50,12 @@ export function AuthPage() {
 	useEffect(() => {
 		const errorParam = searchParams.get('error');
 		if (errorParam) {
-			setError(ERROR_MESSAGES[errorParam] || errorParam);
+			const errorMessages: Record<string, string> = {
+				'missing_token': t('missingToken'),
+			};
+			setError(errorMessages[errorParam] || errorParam);
 		}
-	}, [searchParams]);
+	}, [searchParams, t]);
 
 	// 处理账号密码登录
 	const handlePasswordLogin = async (e: React.FormEvent) => {
@@ -66,7 +67,7 @@ export function AuthPage() {
       await login({ username, password });
       navigateToDashboard();
     } catch (err) {
-      setError(err instanceof Error ? err.message : '登录失败，请稍后重试');
+      setError(err instanceof Error ? err.message : t('loginFailed'));
     } finally {
       setIsLoading(false);
     }
@@ -108,7 +109,7 @@ export function AuthPage() {
                           <Button variant="ghost" className="absolute top-7 left-5 text-white hover:bg-white/30 hover:text-white" asChild>
                                   <Link href="/">
                                           <ChevronLeftIcon className='size-4 me-2' />
-                                          首页
+                                          {t('home')}
                                   </Link>
                           </Button>
 				<div className="mx-auto space-y-4 sm:w-sm">
@@ -118,10 +119,10 @@ export function AuthPage() {
 					</div>
 					<div className="flex flex-col space-y-2">
 					<h1 className="font-heading text-2xl font-bold tracking-wide text-white">
-						登录 AntiHub
+						{t('title')}
 					</h1>
 					<p className="text-white/60 text-start text-xs">
-						使用账号密码登录
+						{t('subtitle')}
 					</p>
 				</div>
 				<form className="space-y-2" onSubmit={handlePasswordLogin}>
@@ -134,7 +135,7 @@ export function AuthPage() {
 
 						<div className="relative h-max">
 							<Input
-								placeholder="用户名 / 邮箱"
+								placeholder={t('username')}
 								className="peer ps-9 bg-white/5 border-white/10 text-white placeholder:text-white/40"
 								type="text"
 						value={username}
@@ -149,7 +150,7 @@ export function AuthPage() {
 
 						<div className="relative h-max">
 							<Input
-								placeholder="密码"
+								placeholder={t('password')}
 								className="bg-white/5 border-white/10 text-white placeholder:text-white/40"
 								type="password"
 						value={password}
@@ -167,27 +168,27 @@ export function AuthPage() {
 							{isLoading ? (
 								<>
 									<MorphingSquare className="size-4 me-2" />
-									登录中...
+									{t('loggingIn')}
 								</>
 							) : (
-								<span>继续</span>
+								<span>{t('login')}</span>
 							)}
 						</Button>
 					</form>
 					<p className="text-white/50 mt-8 text-sm">
-						点击继续，即代表您同意我们的{' '}
+						{t('agreement')}{' '}
 						<a
 							href="#"
 							className="hover:text-white underline underline-offset-4 text-white/70"
 						>
-							服务条款
+							{t('termsOfService')}
 						</a>{' '}
-						和{' '}
+						{t('and')}{' '}
 						<a
 							href="#"
 							className="hover:text-white underline underline-offset-4 text-white/70"
 						>
-							隐私政策
+							{t('privacyPolicy')}
 						</a>
 						.
 					</p>

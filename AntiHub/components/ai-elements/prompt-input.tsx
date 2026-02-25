@@ -804,7 +804,7 @@ export type PromptInputTextareaProps = ComponentProps<
 export const PromptInputTextarea = ({
   onChange,
   className,
-  placeholder = "想聊些什么？",
+  placeholder = "What would you like to chat about?",
   ...props
 }: PromptInputTextareaProps) => {
   const controller = useOptionalPromptInputController();

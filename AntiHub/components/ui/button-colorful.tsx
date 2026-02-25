@@ -14,7 +14,7 @@ export function ButtonColorful({
     children,
     ...props
 }: ButtonColorfulProps) {
-    const displayText = label || children || "快速开始";
+    const displayText = label || children || "Quick Start";
     
     return (
         <Button

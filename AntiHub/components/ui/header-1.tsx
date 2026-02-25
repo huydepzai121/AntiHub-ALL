@@ -4,6 +4,7 @@ import Link from 'next/link';
 import { Button } from '@/components/ui/button';
 import { useState, useEffect } from 'react';
 import { IconMenu2, IconX } from '@tabler/icons-react';
+import { useTranslations } from 'next-intl';
 
 import { ButtonColorful } from '@/components/ui/button-colorful';
 import { isAuthenticated } from '@/lib/api';
@@ -11,6 +12,7 @@ import { isAuthenticated } from '@/lib/api';
 export function Header() {
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [isLoggedIn, setIsLoggedIn] = useState(false);
+  const t = useTranslations('landing');
 
   useEffect(() => {
     setIsLoggedIn(isAuthenticated());
@@ -23,13 +25,13 @@ export function Header() {
           <img src="/logo_dark.png" alt="AntiHub" className="h-8" />
           <span className="text-xl font-bold text-white">AntiHub</span>
         </div>
-        
+
         <nav className="hidden lg:flex items-center gap-6">
         </nav>
-        
+
         <div className="flex items-center gap-3">
               <Link href={isLoggedIn ? "/dashboard" : "/auth"}>
-                <ButtonColorful>{isLoggedIn ? "进入控制台" : "快速开始"}</ButtonColorful>
+                <ButtonColorful>{isLoggedIn ? t('ctaDashboard') : t('quickStart')}</ButtonColorful>
               </Link>
         </div>
       </div>

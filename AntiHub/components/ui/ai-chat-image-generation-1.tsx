@@ -1,12 +1,14 @@
 "use client"
 
 import * as React from "react"
+import { useTranslations } from "next-intl"
 
 export interface ImageGenerationProps {
   children: React.ReactNode;
 }
 
 export function ImageGeneration({ children }: ImageGenerationProps) {
+    const t = useTranslations('ai');
     const [isPreviewOpen, setIsPreviewOpen] = React.useState(false);
     const [scale, setScale] = React.useState(1);
     const overlayRef = React.useRef<HTMLDivElement>(null);
@@ -59,7 +61,7 @@ export function ImageGeneration({ children }: ImageGenerationProps) {
       <>
         <div className="flex flex-col gap-2">
           <span className="text-sm font-medium text-muted-foreground">
-            图片已生成。
+            {t('imageGenerated')}
           </span>
           <div 
             className="relative rounded-xl border bg-card max-w-md overflow-hidden cursor-pointer hover:opacity-90 transition-opacity"

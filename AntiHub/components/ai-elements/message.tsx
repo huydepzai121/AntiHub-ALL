@@ -24,6 +24,7 @@ import { createContext, memo, useContext, useEffect, useState } from "react";
 import { Streamdown } from "streamdown";
 import { Reasoning, ReasoningTrigger, ReasoningContent } from "./reasoning";
 import { ImagePreview } from "@/components/ui/image-preview";
+import { useTranslations } from "next-intl";
 
 export type MessageProps = HTMLAttributes<HTMLDivElement> & {
   from: UIMessage["role"];
@@ -309,7 +310,9 @@ export const MessageBranchPage = ({
 export type MessageResponseProps = ComponentProps<typeof Streamdown>;
 
 export const MessageResponse = memo(
-  ({ className, ...props }: MessageResponseProps) => (
+  ({ className, ...props }: MessageResponseProps) => {
+    const t = useTranslations('ai');
+    return (
     <Streamdown
       className={cn(
         "size-full [&>*:first-child]:mt-0 [&>*:last-child]:mb-0",
@@ -327,7 +330,7 @@ export const MessageResponse = memo(
             <ImagePreview src={src}>
               <img
                 src={src}
-                alt={alt || "图片"}
+                alt={alt || t('image')}
                 className="max-w-full h-auto rounded-lg"
                 style={{ maxHeight: '512px' }}
               />
@@ -337,7 +340,8 @@ export const MessageResponse = memo(
       } as any)}
       {...props}
     />
-  ),
+    );
+  },
   (prevProps, nextProps) => prevProps.children === nextProps.children
 );
 

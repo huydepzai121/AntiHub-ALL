@@ -109,6 +109,7 @@ import {
 } from '@/components/ui/select';
 import { MorphingSquare } from '@/components/ui/morphing-square';
 import { Gemini, Claude, OpenAI, Qwen } from '@lobehub/icons';
+import { useTranslations, useLocale } from 'next-intl';
 
 const ACCOUNT_CHANNELS = [
   'antigravity',
@@ -147,6 +148,9 @@ function scheduleIdle(callback: () => void) {
 }
 
 export default function AccountsPage() {
+  const t = useTranslations('accounts');
+  const tc = useTranslations('common');
+  const locale = useLocale();
   const toasterRef = useRef<ToasterRef>(null);
   const [accounts, setAccounts] = useState<Account[]>([]);
   const [kiroAccounts, setKiroAccounts] = useState<KiroAccount[]>([]);
@@ -184,19 +188,19 @@ export default function AccountsPage() {
   const [quotas, setQuotas] = useState<any>(null);
   const [isLoadingQuotas, setIsLoadingQuotas] = useState(false);
 
-  // 重命名 Kiro 账号 Dialog 状态
+  // {t('rename')} Kiro 账号 Dialog 状态
   const [isRenameDialogOpen, setIsRenameDialogOpen] = useState(false);
   const [renamingAccount, setRenamingAccount] = useState<KiroAccount | null>(null);
   const [newAccountName, setNewAccountName] = useState('');
   const [isRenaming, setIsRenaming] = useState(false);
 
-  // 重命名 Antigravity 账号 Dialog 状态
+  // {t('rename')} Antigravity 账号 Dialog 状态
   const [isAntigravityRenameDialogOpen, setIsAntigravityRenameDialogOpen] = useState(false);
   const [renamingAntigravityAccount, setRenamingAntigravityAccount] = useState<Account | null>(null);
   const [newAntigravityAccountName, setNewAntigravityAccountName] = useState('');
   const [isRenamingAntigravity, setIsRenamingAntigravity] = useState(false);
 
-  // 重命名 Qwen 账号 Dialog 状态
+  // {t('rename')} Qwen 账号 Dialog 状态
   // Project ID Dialog 状态（Antigravity）
   const [isProjectIdDialogOpen, setIsProjectIdDialogOpen] = useState(false);
   const [projectIdEditingAccount, setProjectIdEditingAccount] = useState<Account | null>(null);
@@ -211,7 +215,7 @@ export default function AccountsPage() {
   const [newQwenAccountName, setNewQwenAccountName] = useState('');
   const [isRenamingQwen, setIsRenamingQwen] = useState(false);
 
-  // 重命名 Codex 账号 Dialog 状态
+  // {t('rename')} Codex 账号 Dialog 状态
   const [isCodexRenameDialogOpen, setIsCodexRenameDialogOpen] = useState(false);
   const [renamingCodexAccount, setRenamingCodexAccount] = useState<CodexAccount | null>(null);
   const [newCodexAccountName, setNewCodexAccountName] = useState('');
@@ -238,7 +242,7 @@ export default function AccountsPage() {
   const [isGeminiCliDetailDialogOpen, setIsGeminiCliDetailDialogOpen] = useState(false);
   const [detailGeminiCliAccount, setDetailGeminiCliAccount] = useState<GeminiCLIAccount | null>(null);
 
-  // GeminiCLI 额度查询 Dialog 状态
+  // GeminiCLI {t('quotaQuery')} Dialog 状态
   const [isGeminiCliQuotaDialogOpen, setIsGeminiCliQuotaDialogOpen] = useState(false);
   const [geminiCliQuotaAccount, setGeminiCliQuotaAccount] = useState<GeminiCLIAccount | null>(null);
   const [geminiCliQuotaData, setGeminiCliQuotaData] = useState<GeminiCLIQuotaData | null>(null);
@@ -416,7 +420,7 @@ export default function AccountsPage() {
       name.startsWith('Kiro OAuth');
 
     if (email && isPlaceholderName) return email;
-    return name || email || '未命名';
+    return name || email || t('unnamed');
   };
 
   const setChannelLoadingFlag = useCallback((channel: AccountsChannel, loading: boolean) => {
@@ -564,7 +568,7 @@ export default function AccountsPage() {
       }
 
       if (mode === 'foreground') {
-        showLoadError('加载失败', err, '加载账号列表失败');
+        showLoadError(t('loadFailed'), err, t('loadAccountsFailed'));
       } else {
         console.warn(`[Accounts] 后台预加载失败 (${channel}):`, err);
       }
@@ -682,15 +686,15 @@ export default function AccountsPage() {
           : a
       ));
       toasterRef.current?.show({
-        title: '状态已更新',
-        message: `账号已${newStatus === 1 ? '启用' : '禁用'}`,
+        title: t('statusUpdated'),
+        message: t(newStatus === 1 ? 'accountEnabled' : 'accountDisabled'),
         variant: 'success',
         position: 'top-right',
       });
     } catch (err) {
       toasterRef.current?.show({
-        title: '更新失败',
-        message: err instanceof Error ? err.message : '更新状态失败',
+        title: t('updateFailed'),
+        message: err instanceof Error ? err.message : t('updateStatusFailed'),
         variant: 'error',
         position: 'top-right',
       });
@@ -707,15 +711,15 @@ export default function AccountsPage() {
           : a
       ));
       toasterRef.current?.show({
-        title: '刷新成功',
-        message: '已更新项目ID与Token',
+        title: t('refreshSuccess'),
+        message: t('refreshSuccessMsg'),
         variant: 'success',
         position: 'top-right',
       });
     } catch (err) {
       toasterRef.current?.show({
-        title: '刷新失败',
-        message: err instanceof Error ? err.message : '刷新账号失败',
+        title: t('refreshFailed'),
+        message: err instanceof Error ? err.message : t('refreshAccountFailed'),
         variant: 'error',
         position: 'top-right',
       });
@@ -746,8 +750,8 @@ export default function AccountsPage() {
       }
     } catch (err) {
       toasterRef.current?.show({
-        title: '获取项目列表失败',
-        message: err instanceof Error ? err.message : '获取项目列表失败',
+        title: t('getProjectsFailed'),
+        message: err instanceof Error ? err.message : t('getProjectsFailed'),
         variant: 'error',
         position: 'top-right',
       });
@@ -762,8 +766,8 @@ export default function AccountsPage() {
     const projectId = projectIdInput.trim();
     if (!projectId) {
       toasterRef.current?.show({
-        title: '输入错误',
-        message: '请输入 Project ID',
+        title: t('inputError'),
+        message: t('enterProjectId'),
         variant: 'warning',
         position: 'top-right',
       });
@@ -776,8 +780,8 @@ export default function AccountsPage() {
       setAccounts(prev => prev.map(a => (a.cookie_id === updated.cookie_id ? { ...a, ...updated } : a)));
 
       toasterRef.current?.show({
-        title: '更新成功',
-        message: 'Project ID 已更新',
+        title: t('updateSuccess'),
+        message: t('projectIdUpdated'),
         variant: 'success',
         position: 'top-right',
       });
@@ -789,8 +793,8 @@ export default function AccountsPage() {
       setProjectIdSelectValue('');
     } catch (err) {
       toasterRef.current?.show({
-        title: '更新失败',
-        message: err instanceof Error ? err.message : '更新Project ID失败',
+        title: t('updateFailed'),
+        message: err instanceof Error ? err.message : t('updateProjectIdFailed'),
         variant: 'error',
         position: 'top-right',
       });
@@ -803,8 +807,8 @@ export default function AccountsPage() {
     const text = JSON.stringify(data);
     if (!text || text === '{}') {
       toasterRef.current?.show({
-        title: '复制失败',
-        message: '没有可导出的凭证字段',
+        title: t('copyFailed'),
+        message: t('noCredentialFields'),
         variant: 'error',
         position: 'top-right',
       });
@@ -813,8 +817,8 @@ export default function AccountsPage() {
 
     await navigator.clipboard.writeText(text);
     toasterRef.current?.show({
-      title: '复制成功',
-      message: '凭证JSON已复制到剪贴板',
+      title: t('copySuccess'),
+      message: t('credentialCopied'),
       variant: 'success',
       position: 'top-right',
     });
@@ -826,8 +830,8 @@ export default function AccountsPage() {
       await handleCopyJson(data);
     } catch (err) {
       toasterRef.current?.show({
-        title: '复制失败',
-        message: err instanceof Error ? err.message : '复制凭证失败',
+        title: t('copyFailed'),
+        message: err instanceof Error ? err.message : t('copyCredentialFailed'),
         variant: 'error',
         position: 'top-right',
       });
@@ -840,8 +844,8 @@ export default function AccountsPage() {
       await handleCopyJson(data);
     } catch (err) {
       toasterRef.current?.show({
-        title: '复制失败',
-        message: err instanceof Error ? err.message : '复制凭证失败',
+        title: t('copyFailed'),
+        message: err instanceof Error ? err.message : t('copyCredentialFailed'),
         variant: 'error',
         position: 'top-right',
       });
@@ -854,8 +858,8 @@ export default function AccountsPage() {
       await handleCopyJson(data);
     } catch (err) {
       toasterRef.current?.show({
-        title: '复制失败',
-        message: err instanceof Error ? err.message : '复制凭证失败',
+        title: t('copyFailed'),
+        message: err instanceof Error ? err.message : t('copyCredentialFailed'),
         variant: 'error',
         position: 'top-right',
       });
@@ -868,8 +872,8 @@ export default function AccountsPage() {
       await handleCopyJson(data);
     } catch (err) {
       toasterRef.current?.show({
-        title: '复制失败',
-        message: err instanceof Error ? err.message : '复制凭证失败',
+        title: t('copyFailed'),
+        message: err instanceof Error ? err.message : t('copyCredentialFailed'),
         variant: 'error',
         position: 'top-right',
       });
@@ -902,25 +906,25 @@ export default function AccountsPage() {
 
   const handleDelete = (cookieId: string) => {
     showConfirmDialog({
-      title: '删除账号',
-      description: '确定要删除这个 Antigravity 账号吗？此操作无法撤销。',
-      confirmText: '删除',
-      cancelText: '取消',
+      title: t('deleteAccount'),
+      description: t('deleteAntigravityConfirm'),
+      confirmText: tc('delete'),
+      cancelText: tc('cancel'),
       variant: 'destructive',
       onConfirm: async () => {
         try {
           await deleteAccount(cookieId);
           setAccounts(accounts.filter(a => a.cookie_id !== cookieId));
           toasterRef.current?.show({
-            title: '删除成功',
-            message: '账号已删除',
+            title: t('deleteSuccess'),
+            message: t('accountDeleted'),
             variant: 'success',
             position: 'top-right',
           });
         } catch (err) {
           toasterRef.current?.show({
-            title: '删除失败',
-            message: err instanceof Error ? err.message : '删除失败',
+            title: t('deleteFailed'),
+            message: err instanceof Error ? err.message : t('deleteFailed'),
             variant: 'error',
             position: 'top-right',
           });
@@ -931,25 +935,25 @@ export default function AccountsPage() {
 
   const handleDeleteKiro = (accountId: string) => {
     showConfirmDialog({
-      title: '删除账号',
-      description: '确定要删除这个 Kiro 账号吗？此操作无法撤销。',
-      confirmText: '删除',
-      cancelText: '取消',
+      title: t('deleteAccount'),
+      description: t('deleteKiroConfirm'),
+      confirmText: tc('delete'),
+      cancelText: tc('cancel'),
       variant: 'destructive',
       onConfirm: async () => {
         try {
           await deleteKiroAccount(accountId);
           setKiroAccounts(kiroAccounts.filter(a => a.account_id !== accountId));
           toasterRef.current?.show({
-            title: '删除成功',
-            message: 'Kiro账号已删除',
+            title: t('deleteSuccess'),
+            message: t('accountDeleted'),
             variant: 'success',
             position: 'top-right',
           });
         } catch (err) {
           toasterRef.current?.show({
-            title: '删除失败',
-            message: err instanceof Error ? err.message : '删除失败',
+            title: t('deleteFailed'),
+            message: err instanceof Error ? err.message : t('deleteFailed'),
             variant: 'error',
             position: 'top-right',
           });
@@ -960,25 +964,25 @@ export default function AccountsPage() {
 
   const handleDeleteQwen = (accountId: string) => {
     showConfirmDialog({
-      title: '删除账号',
-      description: '确定要删除这个 Qwen 账号吗？此操作无法撤销。',
-      confirmText: '删除',
-      cancelText: '取消',
+      title: t('deleteAccount'),
+      description: t('deleteQwenConfirm'),
+      confirmText: tc('delete'),
+      cancelText: tc('cancel'),
       variant: 'destructive',
       onConfirm: async () => {
         try {
           await deleteQwenAccount(accountId);
           setQwenAccounts(qwenAccounts.filter(a => a.account_id !== accountId));
           toasterRef.current?.show({
-            title: '删除成功',
-            message: 'Qwen账号已删除',
+            title: t('deleteSuccess'),
+            message: t('accountDeleted'),
             variant: 'success',
             position: 'top-right',
           });
         } catch (err) {
           toasterRef.current?.show({
-            title: '删除失败',
-            message: err instanceof Error ? err.message : '删除失败',
+            title: t('deleteFailed'),
+            message: err instanceof Error ? err.message : t('deleteFailed'),
             variant: 'error',
             position: 'top-right',
           });
@@ -989,10 +993,10 @@ export default function AccountsPage() {
 
   const handleDeleteCodex = (accountId: number) => {
     showConfirmDialog({
-      title: '删除账号',
-      description: '确定要删除这个 Codex 账号吗？此操作无法撤销。',
-      confirmText: '删除',
-      cancelText: '取消',
+      title: t('deleteAccount'),
+      description: t('deleteCodexConfirm'),
+      confirmText: tc('delete'),
+      cancelText: tc('cancel'),
       variant: 'destructive',
       onConfirm: async () => {
         try {
@@ -1005,15 +1009,15 @@ export default function AccountsPage() {
             return next;
           });
           toasterRef.current?.show({
-            title: '删除成功',
-            message: 'Codex账号已删除',
+            title: t('deleteSuccess'),
+            message: t('accountDeleted'),
             variant: 'success',
             position: 'top-right',
           });
         } catch (err) {
           toasterRef.current?.show({
-            title: '删除失败',
-            message: err instanceof Error ? err.message : '删除失败',
+            title: t('deleteFailed'),
+            message: err instanceof Error ? err.message : t('deleteFailed'),
             variant: 'error',
             position: 'top-right',
           });
@@ -1032,15 +1036,15 @@ export default function AccountsPage() {
           : a
       ));
       toasterRef.current?.show({
-        title: '状态已更新',
-        message: `账号已${newStatus === 1 ? '启用' : '禁用'}`,
+        title: t('statusUpdated'),
+        message: t(newStatus === 1 ? 'accountEnabled' : 'accountDisabled'),
         variant: 'success',
         position: 'top-right',
       });
     } catch (err) {
       toasterRef.current?.show({
-        title: '更新失败',
-        message: err instanceof Error ? err.message : '更新状态失败',
+        title: t('updateFailed'),
+        message: err instanceof Error ? err.message : t('updateStatusFailed'),
         variant: 'error',
         position: 'top-right',
       });
@@ -1057,15 +1061,15 @@ export default function AccountsPage() {
           : a
       ));
       toasterRef.current?.show({
-        title: '状态已更新',
-        message: `账号已${newStatus === 1 ? '启用' : '禁用'}`,
+        title: t('statusUpdated'),
+        message: t(newStatus === 1 ? 'accountEnabled' : 'accountDisabled'),
         variant: 'success',
         position: 'top-right',
       });
     } catch (err) {
       toasterRef.current?.show({
-        title: '更新失败',
-        message: err instanceof Error ? err.message : '更新状态失败',
+        title: t('updateFailed'),
+        message: err instanceof Error ? err.message : t('updateStatusFailed'),
         variant: 'error',
         position: 'top-right',
       });
@@ -1076,10 +1080,10 @@ export default function AccountsPage() {
     try {
       const newStatus = account.status === 1 ? 0 : 1;
       if (newStatus === 1 && account.is_frozen) {
-        const untilText = account.frozen_until ? new Date(account.frozen_until).toLocaleString('zh-CN') : '未知';
+        const untilText = account.frozen_until ? new Date(account.frozen_until).toLocaleString() : t('unknown');
         toasterRef.current?.show({
-          title: '无法启用',
-          message: `账号冻结中，解冻时间：${untilText}`,
+          title: t('cannotEnable'),
+          message: t('accountFrozen', { until: untilText }),
           variant: 'warning',
           position: 'top-right',
         });
@@ -1090,15 +1094,15 @@ export default function AccountsPage() {
         codexAccounts.map((a) => (a.account_id === account.account_id ? { ...a, ...updated } : a))
       );
       toasterRef.current?.show({
-        title: '状态已更新',
-        message: `账号已${newStatus === 1 ? '启用' : '禁用'}`,
+        title: t('statusUpdated'),
+        message: t(newStatus === 1 ? 'accountEnabled' : 'accountDisabled'),
         variant: 'success',
         position: 'top-right',
       });
     } catch (err) {
       toasterRef.current?.show({
-        title: '更新失败',
-        message: err instanceof Error ? err.message : '更新状态失败',
+        title: t('updateFailed'),
+        message: err instanceof Error ? err.message : t('updateStatusFailed'),
         variant: 'error',
         position: 'top-right',
       });
@@ -1112,8 +1116,8 @@ export default function AccountsPage() {
       await handleCopyJson(data);
     } catch (err) {
       toasterRef.current?.show({
-        title: '复制失败',
-        message: err instanceof Error ? err.message : '复制凭证失败',
+        title: t('copyFailed'),
+        message: err instanceof Error ? err.message : t('copyCredentialFailed'),
         variant: 'error',
         position: 'top-right',
       });
@@ -1131,8 +1135,8 @@ export default function AccountsPage() {
       setGeminiCliQuotaData(data);
     } catch (err) {
       toasterRef.current?.show({
-        title: '查询失败',
-        message: err instanceof Error ? err.message : '查询额度失败',
+        title: t('queryFailed'),
+        message: err instanceof Error ? err.message : t('queryQuotaFailed'),
         variant: 'error',
         position: 'top-right',
       });
@@ -1143,25 +1147,25 @@ export default function AccountsPage() {
 
   const handleDeleteGeminiCLIAccount = (accountId: number) => {
     showConfirmDialog({
-      title: '删除账号',
-      description: '确定要删除这个 GeminiCLI 账号吗？此操作无法撤销。',
-      confirmText: '删除',
-      cancelText: '取消',
+      title: t('deleteAccount'),
+      description: t('deleteGeminiCliConfirm'),
+      confirmText: tc('delete'),
+      cancelText: tc('cancel'),
       variant: 'destructive',
       onConfirm: async () => {
         try {
           await deleteGeminiCLIAccount(accountId);
           setGeminiCliAccounts(geminiCliAccounts.filter((a) => a.account_id !== accountId));
           toasterRef.current?.show({
-            title: '删除成功',
-            message: 'GeminiCLI账号已删除',
+            title: t('deleteSuccess'),
+            message: t('accountDeleted'),
             variant: 'success',
             position: 'top-right',
           });
         } catch (err) {
           toasterRef.current?.show({
-            title: '删除失败',
-            message: err instanceof Error ? err.message : '删除失败',
+            title: t('deleteFailed'),
+            message: err instanceof Error ? err.message : t('deleteFailed'),
             variant: 'error',
             position: 'top-right',
           });
@@ -1178,15 +1182,15 @@ export default function AccountsPage() {
         geminiCliAccounts.map((a) => (a.account_id === account.account_id ? { ...a, ...updated } : a))
       );
       toasterRef.current?.show({
-        title: '状态已更新',
-        message: `账号已${newStatus === 1 ? '启用' : '禁用'}`,
+        title: t('statusUpdated'),
+        message: t(newStatus === 1 ? 'accountEnabled' : 'accountDisabled'),
         variant: 'success',
         position: 'top-right',
       });
     } catch (err) {
       toasterRef.current?.show({
-        title: '更新失败',
-        message: err instanceof Error ? err.message : '更新状态失败',
+        title: t('updateFailed'),
+        message: err instanceof Error ? err.message : t('updateStatusFailed'),
         variant: 'error',
         position: 'top-right',
       });
@@ -1202,15 +1206,15 @@ export default function AccountsPage() {
         zaiTtsAccounts.map((a) => (a.account_id === account.account_id ? { ...a, ...updated } : a))
       );
       toasterRef.current?.show({
-        title: '状态已更新',
-        message: `账号已${newStatus === 1 ? '启用' : '禁用'}`,
+        title: t('statusUpdated'),
+        message: t(newStatus === 1 ? 'accountEnabled' : 'accountDisabled'),
         variant: 'success',
         position: 'top-right',
       });
     } catch (err) {
       toasterRef.current?.show({
-        title: '更新失败',
-        message: err instanceof Error ? err.message : '更新状态失败',
+        title: t('updateFailed'),
+        message: err instanceof Error ? err.message : t('updateStatusFailed'),
         variant: 'error',
         position: 'top-right',
       });
@@ -1236,8 +1240,8 @@ export default function AccountsPage() {
 
     if (!accountName || !userId || !voiceId) {
       toasterRef.current?.show({
-        title: '输入错误',
-        message: '账号名称、ZAI_USERID、音色ID 不能为空',
+        title: t('inputError'),
+        message: t('zaiTtsFieldsRequired'),
         variant: 'warning',
         position: 'top-right',
       });
@@ -1264,15 +1268,15 @@ export default function AccountsPage() {
 
       setIsZaiTtsEditDialogOpen(false);
       toasterRef.current?.show({
-        title: '更新成功',
-        message: 'ZAI TTS 账号已更新',
+        title: t('updateSuccess'),
+        message: t('zaiTtsUpdated'),
         variant: 'success',
         position: 'top-right',
       });
     } catch (err) {
       toasterRef.current?.show({
-        title: '更新失败',
-        message: err instanceof Error ? err.message : '更新账号失败',
+        title: t('updateFailed'),
+        message: err instanceof Error ? err.message : t('updateAccountFailed'),
         variant: 'error',
         position: 'top-right',
       });
@@ -1283,25 +1287,25 @@ export default function AccountsPage() {
 
   const handleDeleteZaiTtsAccount = (accountId: number) => {
     showConfirmDialog({
-      title: '删除账号',
-      description: '确定要删除这个 ZAI TTS 账号吗？此操作无法撤销。',
-      confirmText: '删除',
-      cancelText: '取消',
+      title: t('deleteAccount'),
+      description: t('deleteZaiTtsConfirm'),
+      confirmText: tc('delete'),
+      cancelText: tc('cancel'),
       variant: 'destructive',
       onConfirm: async () => {
         try {
           await deleteZaiTTSAccount(accountId);
           setZaiTtsAccounts(zaiTtsAccounts.filter((a) => a.account_id !== accountId));
           toasterRef.current?.show({
-            title: '删除成功',
-            message: 'ZAI TTS 账号已删除',
+            title: t('deleteSuccess'),
+            message: t('accountDeleted'),
             variant: 'success',
             position: 'top-right',
           });
         } catch (err) {
           toasterRef.current?.show({
-            title: '删除失败',
-            message: err instanceof Error ? err.message : '删除失败',
+            title: t('deleteFailed'),
+            message: err instanceof Error ? err.message : t('deleteFailed'),
             variant: 'error',
             position: 'top-right',
           });
@@ -1319,15 +1323,15 @@ export default function AccountsPage() {
         zaiImageAccounts.map((a) => (a.account_id === account.account_id ? { ...a, ...updated } : a))
       );
       toasterRef.current?.show({
-        title: '状态已更新',
-        message: `账号已${newStatus === 1 ? '启用' : '禁用'}`,
+        title: t('statusUpdated'),
+        message: t(newStatus === 1 ? 'accountEnabled' : 'accountDisabled'),
         variant: 'success',
         position: 'top-right',
       });
     } catch (err) {
       toasterRef.current?.show({
-        title: '更新失败',
-        message: err instanceof Error ? err.message : '更新状态失败',
+        title: t('updateFailed'),
+        message: err instanceof Error ? err.message : t('updateStatusFailed'),
         variant: 'error',
         position: 'top-right',
       });
@@ -1349,8 +1353,8 @@ export default function AccountsPage() {
 
     if (!accountName) {
       toasterRef.current?.show({
-        title: '输入错误',
-        message: '账号名称不能为空',
+        title: t('inputError'),
+        message: t('nameRequired'),
         variant: 'warning',
         position: 'top-right',
       });
@@ -1374,15 +1378,15 @@ export default function AccountsPage() {
 
       setIsZaiImageEditDialogOpen(false);
       toasterRef.current?.show({
-        title: '更新成功',
-        message: 'ZAI Image 账号已更新',
+        title: t('updateSuccess'),
+        message: t('zaiImageUpdated'),
         variant: 'success',
         position: 'top-right',
       });
     } catch (err) {
       toasterRef.current?.show({
-        title: '更新失败',
-        message: err instanceof Error ? err.message : '更新账号失败',
+        title: t('updateFailed'),
+        message: err instanceof Error ? err.message : t('updateAccountFailed'),
         variant: 'error',
         position: 'top-right',
       });
@@ -1393,25 +1397,25 @@ export default function AccountsPage() {
 
   const handleDeleteZaiImageAccount = (accountId: number) => {
     showConfirmDialog({
-      title: '删除账号',
-      description: '确定要删除这个 ZAI Image 账号吗？此操作无法撤销。',
-      confirmText: '删除',
-      cancelText: '取消',
+      title: t('deleteAccount'),
+      description: t('deleteZaiImageConfirm'),
+      confirmText: tc('delete'),
+      cancelText: tc('cancel'),
       variant: 'destructive',
       onConfirm: async () => {
         try {
           await deleteZaiImageAccount(accountId);
           setZaiImageAccounts(zaiImageAccounts.filter((a) => a.account_id !== accountId));
           toasterRef.current?.show({
-            title: '删除成功',
-            message: 'ZAI Image 账号已删除',
+            title: t('deleteSuccess'),
+            message: t('accountDeleted'),
             variant: 'success',
             position: 'top-right',
           });
         } catch (err) {
           toasterRef.current?.show({
-            title: '删除失败',
-            message: err instanceof Error ? err.message : '删除失败',
+            title: t('deleteFailed'),
+            message: err instanceof Error ? err.message : t('deleteFailed'),
             variant: 'error',
             position: 'top-right',
           });
@@ -1449,8 +1453,8 @@ export default function AccountsPage() {
 
     if (!newAntigravityAccountName.trim()) {
       toasterRef.current?.show({
-        title: '输入错误',
-        message: '账号名称不能为空',
+        title: t('inputError'),
+        message: t('nameRequired'),
         variant: 'warning',
         position: 'top-right',
       });
@@ -1467,15 +1471,15 @@ export default function AccountsPage() {
       ));
       setIsAntigravityRenameDialogOpen(false);
       toasterRef.current?.show({
-        title: '重命名成功',
-        message: '账号名称已更新',
+        title: t('renameSuccess'),
+        message: t('nameUpdated'),
         variant: 'success',
         position: 'top-right',
       });
     } catch (err) {
       toasterRef.current?.show({
-        title: '重命名失败',
-        message: err instanceof Error ? err.message : '更新账号名称失败',
+        title: t('renameFailed'),
+        message: err instanceof Error ? err.message : t('updateNameFailed'),
         variant: 'error',
         position: 'top-right',
       });
@@ -1489,8 +1493,8 @@ export default function AccountsPage() {
 
     if (!newQwenAccountName.trim()) {
       toasterRef.current?.show({
-        title: '输入错误',
-        message: '账号名称不能为空',
+        title: t('inputError'),
+        message: t('nameRequired'),
         variant: 'warning',
         position: 'top-right',
       });
@@ -1507,15 +1511,15 @@ export default function AccountsPage() {
       ));
       setIsQwenRenameDialogOpen(false);
       toasterRef.current?.show({
-        title: '重命名成功',
-        message: '账号名称已更新',
+        title: t('renameSuccess'),
+        message: t('nameUpdated'),
         variant: 'success',
         position: 'top-right',
       });
     } catch (err) {
       toasterRef.current?.show({
-        title: '重命名失败',
-        message: err instanceof Error ? err.message : '更新账号名称失败',
+        title: t('renameFailed'),
+        message: err instanceof Error ? err.message : t('updateNameFailed'),
         variant: 'error',
         position: 'top-right',
       });
@@ -1529,8 +1533,8 @@ export default function AccountsPage() {
 
     if (!newCodexAccountName.trim()) {
       toasterRef.current?.show({
-        title: '输入错误',
-        message: '账号名称不能为空',
+        title: t('inputError'),
+        message: t('nameRequired'),
         variant: 'warning',
         position: 'top-right',
       });
@@ -1550,15 +1554,15 @@ export default function AccountsPage() {
       );
       setIsCodexRenameDialogOpen(false);
       toasterRef.current?.show({
-        title: '重命名成功',
-        message: '账号名称已更新',
+        title: t('renameSuccess'),
+        message: t('nameUpdated'),
         variant: 'success',
         position: 'top-right',
       });
     } catch (err) {
       toasterRef.current?.show({
-        title: '重命名失败',
-        message: err instanceof Error ? err.message : '更新账号名称失败',
+        title: t('renameFailed'),
+        message: err instanceof Error ? err.message : t('updateNameFailed'),
         variant: 'error',
         position: 'top-right',
       });
@@ -1572,8 +1576,8 @@ export default function AccountsPage() {
 
     if (!newAccountName.trim()) {
       toasterRef.current?.show({
-        title: '输入错误',
-        message: '账号名称不能为空',
+        title: t('inputError'),
+        message: t('nameRequired'),
         variant: 'warning',
         position: 'top-right',
       });
@@ -1590,15 +1594,15 @@ export default function AccountsPage() {
       ));
       setIsRenameDialogOpen(false);
       toasterRef.current?.show({
-        title: '重命名成功',
-        message: '账号名称已更新',
+        title: t('renameSuccess'),
+        message: t('nameUpdated'),
         variant: 'success',
         position: 'top-right',
       });
     } catch (err) {
       toasterRef.current?.show({
-        title: '重命名失败',
-        message: err instanceof Error ? err.message : '更新账号名称失败',
+        title: t('renameFailed'),
+        message: err instanceof Error ? err.message : t('updateNameFailed'),
         variant: 'error',
         position: 'top-right',
       });
@@ -1622,13 +1626,13 @@ export default function AccountsPage() {
         return next;
       });
       toasterRef.current?.show({
-        title: '刷新成功',
-        message: '已从官方刷新额度/限额',
+        title: t('refreshSuccess'),
+        message: t('officialRefreshSuccess'),
         variant: 'success',
         position: 'top-right',
       });
     } catch (err) {
-      const message = err instanceof Error ? err.message : '刷新账号信息失败';
+      const message = err instanceof Error ? err.message : t('refreshAccountInfoFailed');
       const isUpstreamNetworkError =
         message.includes('ConnectTimeout') ||
         message.includes('ConnectError') ||
@@ -1652,18 +1656,18 @@ export default function AccountsPage() {
           });
 
           toasterRef.current?.show({
-            title: '部分刷新成功',
-            message: '限额刷新失败，已仅刷新剩余额度',
+            title: t('partialRefreshSuccess'),
+            message: t('partialRefreshMsg'),
             variant: 'warning',
             position: 'top-right',
           });
           return;
         } catch (quotaErr) {
-          const quotaMessage = quotaErr instanceof Error ? quotaErr.message : '刷新剩余额度失败';
-          const combined = `官方刷新失败：${message}；备用刷新失败：${quotaMessage}`;
+          const quotaMessage = quotaErr instanceof Error ? quotaErr.message : t('refreshQuotaFailed');
+          const combined = `${t('officialRefreshFailed')}: ${message}; ${t('fallbackRefreshFailed')}: ${quotaMessage}`;
           setCodexRefreshErrorById((prev) => ({ ...prev, [accountId]: combined }));
           toasterRef.current?.show({
-            title: '刷新失败',
+            title: t('refreshFailed'),
             message: combined,
             variant: 'error',
             position: 'top-right',
@@ -1674,7 +1678,7 @@ export default function AccountsPage() {
 
       setCodexRefreshErrorById((prev) => ({ ...prev, [accountId]: message }));
       toasterRef.current?.show({
-        title: '刷新失败',
+        title: t('refreshFailed'),
         message,
         variant: 'error',
         position: 'top-right',
@@ -1720,7 +1724,7 @@ export default function AccountsPage() {
         } catch (err) {
           failCount += 1;
           console.warn('刷新 Codex 账号失败:', accountId, err);
-          const message = err instanceof Error ? err.message : '刷新账号信息失败';
+          const message = err instanceof Error ? err.message : t('refreshAccountInfoFailed');
           setCodexRefreshErrorById((prev) => ({ ...prev, [accountId]: message }));
         }
       }
@@ -1731,11 +1735,11 @@ export default function AccountsPage() {
     }
 
     toasterRef.current?.show({
-      title: '批量刷新完成',
+      title: t('batchRefreshDone'),
       message:
         failCount > 0
-          ? `已刷新 ${okCount}/${total} 个账号的剩余额度（失败 ${failCount} 个）`
-          : `已刷新 ${okCount}/${total} 个账号的剩余额度`,
+          ? t('batchRefreshQuotaWithFail', { ok: okCount, total, fail: failCount })
+          : t('batchRefreshQuota', { ok: okCount, total }),
       variant: failCount > 0 ? 'warning' : 'success',
       position: 'top-right',
     });
@@ -1752,8 +1756,8 @@ export default function AccountsPage() {
       setCodexWhamData(data);
     } catch (err) {
       toasterRef.current?.show({
-        title: '加载失败',
-        message: err instanceof Error ? err.message : '加载限额窗口失败',
+        title: t('loadFailed'),
+        message: err instanceof Error ? err.message : t('loadWhamFailed'),
         variant: 'error',
         position: 'top-right',
       });
@@ -1780,7 +1784,7 @@ export default function AccountsPage() {
 
       if (balanceData.upstream_feedback?.raw || balanceData.upstream_feedback?.message) {
         toasterRef.current?.show({
-          title: `Kiro接口反馈 (HTTP ${balanceData.upstream_feedback.status_code})`,
+          title: t('kiroFeedback', { status: balanceData.upstream_feedback.status_code }),
           message: balanceData.upstream_feedback.raw || balanceData.upstream_feedback.message,
           variant: 'warning',
           position: 'top-right',
@@ -1788,8 +1792,8 @@ export default function AccountsPage() {
       }
     } catch (err) {
       toasterRef.current?.show({
-        title: '加载失败',
-        message: err instanceof Error ? err.message : '加载余额信息失败',
+        title: t('loadFailed'),
+        message: err instanceof Error ? err.message : t('loadBalanceFailed'),
         variant: 'error',
         position: 'top-right',
       });
@@ -1834,11 +1838,11 @@ export default function AccountsPage() {
     }
 
     toasterRef.current?.show({
-      title: '批量刷新完成',
+      title: t('batchRefreshDone'),
       message:
         failCount > 0
-          ? `已刷新 ${okCount}/${total} 个账号的余额（失败 ${failCount} 个）`
-          : `已刷新 ${okCount}/${total} 个账号的余额`,
+          ? t('batchRefreshBalanceWithFail', { ok: okCount, total, fail: failCount })
+          : t('batchRefreshBalance', { ok: okCount, total }),
       variant: failCount > 0 ? 'warning' : 'success',
       position: 'top-right',
     });
@@ -1854,8 +1858,8 @@ export default function AccountsPage() {
       setAntigravityDetail(detail);
     } catch (err) {
       toasterRef.current?.show({
-        title: '加载失败',
-        message: err instanceof Error ? err.message : '加载账号详情失败',
+        title: t('loadFailed'),
+        message: err instanceof Error ? err.message : t('loadDetailFailed'),
         variant: 'error',
         position: 'top-right',
       });
@@ -1880,8 +1884,8 @@ export default function AccountsPage() {
       setQuotas(quotaData);
     } catch (err) {
       toasterRef.current?.show({
-        title: '加载失败',
-        message: err instanceof Error ? err.message : '加载配额信息失败',
+        title: t('loadFailed'),
+        message: err instanceof Error ? err.message : t('loadQuotaFailed'),
         variant: 'error',
         position: 'top-right',
       });
@@ -1904,15 +1908,15 @@ export default function AccountsPage() {
         )
       );
       toasterRef.current?.show({
-        title: '状态已更新',
-        message: `模型 ${getModelDisplayName(modelName)} 已${newStatus === 1 ? '启用' : '禁用'}`,
+        title: t('statusUpdated'),
+        message: t(newStatus === 1 ? 'modelEnabled' : 'modelDisabled', { model: getModelDisplayName(modelName) }),
         variant: 'success',
         position: 'top-right',
       });
     } catch (err) {
       toasterRef.current?.show({
-        title: '更新失败',
-        message: err instanceof Error ? err.message : '更新模型状态失败',
+        title: t('updateFailed'),
+        message: err instanceof Error ? err.message : t('updateModelStatusFailed'),
         variant: 'error',
         position: 'top-right',
       });
@@ -1990,7 +1994,7 @@ export default function AccountsPage() {
       <div className="flex h-full min-h-0 flex-col gap-4 overflow-hidden py-4 md:gap-6 md:py-6">
         <div className="flex min-h-0 flex-1 flex-col px-4 lg:px-6">
           <div className="flex min-h-0 flex-1 items-center justify-center">
-            <MorphingSquare message="加载中..." />
+            <MorphingSquare message={tc('loading')} />
           </div>
         </div>
       </div>
@@ -2104,11 +2108,11 @@ export default function AccountsPage() {
                 ) : (
                   <IconRefresh className="size-4" />
                 )}
-                <span className="ml-2 hidden sm:inline">刷新</span>
+                <span className="ml-2 hidden sm:inline">{tc('refresh')}</span>
               </Button>
               <Button size="default" onClick={handleAddAccount}>
                 <IconCirclePlusFilled className="size-4" />
-                <span className="ml-2">添加账号</span>
+                <span className="ml-2">{t('addAccount')}</span>
               </Button>
             </div>
           </div>
@@ -2120,33 +2124,33 @@ export default function AccountsPage() {
         {activeTab === 'antigravity' && (
           <Card className="flex min-h-0 flex-1 flex-col">
             <CardHeader className="text-left">
-              <CardTitle className="text-left">Antigravity账号</CardTitle>
+              <CardTitle className="text-left">{t('antigravityAccounts')}</CardTitle>
               <CardDescription className="text-left">
-                共 {accounts.length} 个账号
+                {t('totalAccounts', { count: accounts.length })}
               </CardDescription>
             </CardHeader>
             <CardContent className="flex min-h-0 flex-1 flex-col">
               {isChannelLoading.antigravity ? (
                 <div className="flex items-center justify-center py-12">
-                  <MorphingSquare message="加载账号列表..." />
+                  <MorphingSquare message={t('loadingAccounts')} />
                 </div>
               ) : accounts.length === 0 ? (
                 <div className="text-center py-12 text-muted-foreground">
-                  <p className="text-lg mb-2">暂无Antigravity账号</p>
-                  <p className="text-sm">点击“添加账号”按钮添加您的第一个账号</p>
+                  <p className="text-lg mb-2">{t('noAntigravityAccounts')}</p>
+                  <p className="text-sm">{t('addFirstAccount')}</p>
                 </div>
               ) : (
                 <div className="flex-1 min-h-0 overflow-auto -mx-6 px-6 md:mx-0 md:px-0">
                   <Table>
                       <TableHeader>
                         <TableRow>
-                          <TableHead className="min-w-[200px]">账号 ID</TableHead>
+                          <TableHead className="min-w-[200px]">{t('accountId')}</TableHead>
                           <TableHead className="min-w-[220px]">Project ID</TableHead>
-                          <TableHead className="min-w-[120px]">账号名称</TableHead>
-                          <TableHead className="min-w-[80px]">状态</TableHead>
-                          <TableHead className="min-w-[100px]">添加时间</TableHead>
-                          <TableHead className="min-w-[100px]">最后使用</TableHead>
-                          <TableHead className="text-right min-w-[80px]">操作</TableHead>
+                          <TableHead className="min-w-[120px]">{t('accountName')}</TableHead>
+                          <TableHead className="min-w-[80px]">{t('status')}</TableHead>
+                          <TableHead className="min-w-[100px]">{t('addedTime')}</TableHead>
+                          <TableHead className="min-w-[100px]">{t('lastUsed')}</TableHead>
+                          <TableHead className="text-right min-w-[80px]">{t('actions')}</TableHead>
                         </TableRow>
                       </TableHeader>
                       <TableBody>
@@ -2169,9 +2173,9 @@ export default function AccountsPage() {
                                     containerClassName="pointer-events-auto"
                                     content={
                                       <div className="space-y-1">
-                                        <p className="font-medium">你的账号暂时无权使用Antigravity。</p>
+                                        <p className="font-medium">{t('accountRestricted')}</p>
                                         <div className="text-xs space-y-0.5">
-                                          我们暂时禁用了你的Antigravity账号。这可能是因为{account.is_restricted && <p> • 你的账号处于受限制的国家或地区。</p>}{account.ineligible && <p> • 你的账号没有Google AI使用资格。</p>}如果你恢复了Antigravity的访问权限，你可手动启用该账号。
+                                          {t('restrictedReason')}{account.is_restricted && <p> • {t('restrictedCountry')}</p>}{account.ineligible && <p> • {t('ineligible')}</p>}{t('restrictedRecovery')}
                                         </div>
                                       </div>
                                     }
@@ -2179,18 +2183,18 @@ export default function AccountsPage() {
                                     <IconAlertTriangle className="size-4 text-amber-500 shrink-0 cursor-help" />
                                   </Tooltip>
                                 )}
-                                <span>{account.name || '未命名'}</span>
+                                <span>{account.name || t('unnamed')}</span>
                                 {account.need_refresh && (
                                   <Badge variant="outline" className="text-yellow-600 border-yellow-600 bg-yellow-50 dark:bg-yellow-900/20">
                                     <IconAlertTriangle className="size-3 mr-1" />
-                                    需要重新登录
+                                    {t('needsRelogin')}
                                   </Badge>
                                 )}
                               </div>
                             </TableCell>
                             <TableCell>
                               <Badge variant={account.status === 1 ? 'default' : 'outline'} className="whitespace-nowrap">
-                                {account.status === 1 ? '启用' : '禁用'}
+                                {account.status === 1 ? t('enabled') : t('disabled')}
                               </Badge>
                             </TableCell>
                             <TableCell className="text-sm text-muted-foreground whitespace-nowrap">
@@ -2199,7 +2203,7 @@ export default function AccountsPage() {
                             <TableCell className="text-sm text-muted-foreground whitespace-nowrap">
                               {account.last_used_at
                                 ? new Date(account.last_used_at).toLocaleDateString('zh-CN')
-                                : '从未使用'
+                                : t('neverUsed')
                               }
                             </TableCell>
                             <TableCell className="text-right">
@@ -2212,41 +2216,41 @@ export default function AccountsPage() {
                                 <DropdownMenuContent align="end">
                                    <DropdownMenuItem onClick={() => handleViewAntigravityDetail(account)}>
                                      <IconExternalLink className="size-4 mr-2" />
-                                     详细信息
+                                     {t('details')}
                                    </DropdownMenuItem>
                                    <DropdownMenuItem onClick={() => handleViewQuotas(account)}>
                                    <IconChartBar className="size-4 mr-2" />
-                                    查看配额
+                                    {t('viewQuota')}
                                   </DropdownMenuItem>
                                   <DropdownMenuItem onClick={() => handleCopyAntigravityCredentials(account)}>
                                     <IconCopy className="size-4 mr-2" />
-                                    复制凭证为JSON
+                                    {t('copyCredentialJson')}
                                   </DropdownMenuItem>
                                   <DropdownMenuItem
                                     onClick={() => handleRefreshAntigravityAccount(account)}
                                     disabled={refreshingCookieId === account.cookie_id}
                                   >
                                     <IconRefresh className="size-4 mr-2" />
-                                    {refreshingCookieId === account.cookie_id ? '刷新中...' : '刷新项目ID'}
+                                    {refreshingCookieId === account.cookie_id ? tc('refreshing') : t('refreshProjectId')}
                                   </DropdownMenuItem>
                                    <DropdownMenuItem onClick={() => handleEditProjectId(account)}>
                                      <IconEdit className="size-4 mr-2" />
-                                     修改项目ID
+                                     {t('editProjectId')}
                                    </DropdownMenuItem>
                                    <DropdownMenuItem onClick={() => handleRenameAntigravity(account)}>
                                     <IconEdit className="size-4 mr-2" />
-                                    重命名
+                                    {t('rename')}
                                   </DropdownMenuItem>
                                   <DropdownMenuItem onClick={() => handleToggleStatus(account)}>
                                     {account.status === 1 ? (
                                       <>
                                         <IconToggleLeft className="size-4 mr-2" />
-                                        禁用
+                                        {t('disable')}
                                       </>
                                     ) : (
                                       <>
                                         <IconToggleRight className="size-4 mr-2" />
-                                        启用
+                                        {t('enable')}
                                       </>
                                     )}
                                   </DropdownMenuItem>
@@ -2255,7 +2259,7 @@ export default function AccountsPage() {
                                     className="text-red-600"
                                   >
                                     <IconTrash className="size-4 mr-2" />
-                                    删除
+                                    {t('deleteBtn')}
                                   </DropdownMenuItem>
                                 </DropdownMenuContent>
                               </DropdownMenu>
@@ -2276,11 +2280,11 @@ export default function AccountsPage() {
             <CardHeader className="text-left">
               <div className="flex items-start justify-between gap-4">
                 <div>
-                  <CardTitle className="text-left">Kiro账号</CardTitle>
+                  <CardTitle className="text-left">{t('kiroAccounts')}</CardTitle>
                   <CardDescription className="text-left">
-                    共 {kiroAccounts.length} 个账号
+                    {t('totalAccounts', { count: kiroAccounts.length })}
                     {isRefreshingAllKiroBalances && refreshAllKiroProgress
-                      ? `，正在刷新 ${refreshAllKiroProgress.current}/${refreshAllKiroProgress.total}`
+                      ? t('refreshingProgress', { current: refreshAllKiroProgress.current, total: refreshAllKiroProgress.total })
                       : ''}
                   </CardDescription>
                 </div>
@@ -2295,31 +2299,31 @@ export default function AccountsPage() {
                   ) : (
                     <IconRefresh className="size-4" />
                   )}
-                  <span className="ml-2">刷新全部余额</span>
+                  <span className="ml-2">{t('refreshAllBalance')}</span>
                 </Button>
               </div>
             </CardHeader>
             <CardContent className="flex min-h-0 flex-1 flex-col">
               {isChannelLoading.kiro ? (
                 <div className="flex items-center justify-center py-12">
-                  <MorphingSquare message="加载账号列表..." />
+                  <MorphingSquare message={t('loadingAccounts')} />
                 </div>
               ) : kiroAccounts.length === 0 ? (
                 <div className="text-center py-12 text-muted-foreground">
-                  <p className="text-lg mb-2">暂无Kiro账号</p>
-                  <p className="text-sm">点击“添加账号”按钮添加您的第一个Kiro账号</p>
+                  <p className="text-lg mb-2">{t('noKiroAccounts')}</p>
+                  <p className="text-sm">{t('addFirstKiroAccount')}</p>
                 </div>
               ) : (
                 <div className="flex-1 min-h-0 overflow-auto -mx-6 px-6 md:mx-0 md:px-0">
                   <Table>
                     <TableHeader>
                       <TableRow>
-                        <TableHead className="min-w-[100px]">账号ID</TableHead>
-                        <TableHead className="min-w-[150px]">账号名称</TableHead>
-                        <TableHead className="min-w-[100px]">余额</TableHead>
-                        <TableHead className="min-w-[80px]">状态</TableHead>
-                        <TableHead className="min-w-[100px]">添加时间</TableHead>
-                        <TableHead className="text-right min-w-[80px]">操作</TableHead>
+                        <TableHead className="min-w-[100px]">{t('accountId')}</TableHead>
+                        <TableHead className="min-w-[150px]">{t('accountName')}</TableHead>
+                        <TableHead className="min-w-[100px]">{t('balance')}</TableHead>
+                        <TableHead className="min-w-[80px]">{t('status')}</TableHead>
+                        <TableHead className="min-w-[100px]">{t('addedTime')}</TableHead>
+                        <TableHead className="text-right min-w-[80px]">{t('actions')}</TableHead>
                       </TableRow>
                     </TableHeader>
                     <TableBody>
@@ -2334,14 +2338,14 @@ export default function AccountsPage() {
                           <TableCell className="font-mono text-sm">
                             {(() => {
                               const value = kiroBalances[account.account_id];
-                              if (value === undefined) return <span className="text-muted-foreground">加载中...</span>;
-                              if (value === null) return <span className="text-red-600">查询失败</span>;
+                              if (value === undefined) return <span className="text-muted-foreground">{tc('loading')}</span>;
+                              if (value === null) return <span className="text-red-600">{t('queryFailed')}</span>;
                               return <span>{`$${Number(value).toFixed(2)}`}</span>;
                             })()}
                           </TableCell>
                           <TableCell>
                             <Badge variant={account.status === 1 ? 'default' : 'outline'} className="whitespace-nowrap">
-                              {account.status === 1 ? '启用' : '禁用'}     
+                              {account.status === 1 ? t('enabled') : t('disabled')}     
                             </Badge>
                           </TableCell>
                           <TableCell className="text-sm text-muted-foreground whitespace-nowrap">
@@ -2357,26 +2361,26 @@ export default function AccountsPage() {
                               <DropdownMenuContent align="end">
                                 <DropdownMenuItem onClick={() => handleViewKiroDetail(account)}>
                                   <IconChartBar className="size-4 mr-2" />
-                                  详细信息
+                                  {t('details')}
                                 </DropdownMenuItem>
                                 <DropdownMenuItem onClick={() => handleCopyKiroCredentials(account)}>
                                   <IconCopy className="size-4 mr-2" />
-                                  复制凭证为JSON
+                                  {t('copyCredentialJson')}
                                 </DropdownMenuItem>
                                 <DropdownMenuItem onClick={() => handleRenameKiro(account)}>
                                   <IconEdit className="size-4 mr-2" />
-                                  重命名
+                                  {t('rename')}
                                 </DropdownMenuItem>
                                 <DropdownMenuItem onClick={() => handleToggleKiroStatus(account)}>
                                   {account.status === 1 ? (
                                     <>
                                       <IconToggleLeft className="size-4 mr-2" />
-                                      禁用
+                                      {t('disable')}
                                     </>
                                   ) : (
                                     <>
                                       <IconToggleRight className="size-4 mr-2" />
-                                      启用
+                                      {t('enable')}
                                     </>
                                   )}
                                 </DropdownMenuItem>
@@ -2385,7 +2389,7 @@ export default function AccountsPage() {
                                   className="text-red-600"
                                 >
                                   <IconTrash className="size-4 mr-2" />
-                                  删除
+                                  {t('deleteBtn')}
                                 </DropdownMenuItem>
                               </DropdownMenuContent>
                             </DropdownMenu>
@@ -2404,34 +2408,34 @@ export default function AccountsPage() {
         {activeTab === 'qwen' && (
           <Card className="flex min-h-0 flex-1 flex-col">
             <CardHeader className="text-left">
-              <CardTitle className="text-left">Qwen账号</CardTitle>
+              <CardTitle className="text-left">{t('qwenAccounts')}</CardTitle>
               <CardDescription className="text-left">
-                共 {qwenAccounts.length} 个账号
+                {t('totalAccounts', { count: qwenAccounts.length })}
               </CardDescription>
             </CardHeader>
             <CardContent className="flex min-h-0 flex-1 flex-col">
               {isChannelLoading.qwen ? (
                 <div className="flex items-center justify-center py-12">
-                  <MorphingSquare message="加载账号列表..." />
+                  <MorphingSquare message={t('loadingAccounts')} />
                 </div>
               ) : qwenAccounts.length === 0 ? (
                 <div className="text-center py-12 text-muted-foreground">
-                  <p className="text-lg mb-2">暂无Qwen账号</p>
-                  <p className="text-sm">点击“添加账号”按钮导入您的第一个Qwen账号</p>
+                  <p className="text-lg mb-2">{t('noQwenAccounts')}</p>
+                  <p className="text-sm">{t('addFirstQwenAccount')}</p>
                 </div>
               ) : (
                 <div className="flex-1 min-h-0 overflow-auto -mx-6 px-6 md:mx-0 md:px-0">
                   <Table>
                     <TableHeader>
                       <TableRow>
-                        <TableHead className="min-w-[120px]">账号ID</TableHead>
-                        <TableHead className="min-w-[160px]">账号名称</TableHead>
-                        <TableHead className="min-w-[200px]">邮箱</TableHead>
-                        <TableHead className="min-w-[80px]">状态</TableHead>
-                        <TableHead className="min-w-[80px]">刷新</TableHead>
-                        <TableHead className="min-w-[160px]">过期时间</TableHead>
-                        <TableHead className="min-w-[160px]">添加时间</TableHead>
-                        <TableHead className="text-right min-w-[80px]">操作</TableHead>
+                        <TableHead className="min-w-[120px]">{t('accountId')}</TableHead>
+                        <TableHead className="min-w-[160px]">{t('accountName')}</TableHead>
+                        <TableHead className="min-w-[200px]">{t('email')}</TableHead>
+                        <TableHead className="min-w-[80px]">{t('status')}</TableHead>
+                        <TableHead className="min-w-[80px]">{t('refresh')}</TableHead>
+                        <TableHead className="min-w-[160px]">{t('expiresAt')}</TableHead>
+                        <TableHead className="min-w-[160px]">{t('addedTime')}</TableHead>
+                        <TableHead className="text-right min-w-[80px]">{t('actions')}</TableHead>
                       </TableRow>
                     </TableHeader>
                     <TableBody>
@@ -2441,28 +2445,28 @@ export default function AccountsPage() {
                             {account.account_id}
                           </TableCell>
                           <TableCell>
-                            {account.account_name || account.email || '未命名'}
+                            {account.account_name || account.email || t('unnamed')}
                           </TableCell>
                           <TableCell className="text-sm text-muted-foreground">
                             {account.email || '-'}
                           </TableCell>
                           <TableCell>
                             <Badge variant={account.status === 1 ? 'default' : 'secondary'}>
-                              {account.status === 1 ? '启用' : '禁用'}     
+                              {account.status === 1 ? t('enabled') : t('disabled')}     
                             </Badge>
                           </TableCell>
                           <TableCell>
                             {account.need_refresh ? (
-                              <Badge variant="destructive">需要</Badge>
+                              <Badge variant="destructive">{t('needed')}</Badge>
                             ) : (
-                              <Badge variant="secondary">正常</Badge>
+                              <Badge variant="secondary">{t('normal')}</Badge>
                             )}
                           </TableCell>
                           <TableCell className="text-sm text-muted-foreground whitespace-nowrap">
-                            {account.expires_at ? new Date(account.expires_at).toLocaleString('zh-CN') : '-'}
+                            {account.expires_at ? new Date(account.expires_at).toLocaleString(locale) : '-'}
                           </TableCell>
                           <TableCell className="text-sm text-muted-foreground whitespace-nowrap">
-                            {account.created_at ? new Date(account.created_at).toLocaleString('zh-CN') : '-'}
+                            {account.created_at ? new Date(account.created_at).toLocaleString(locale) : '-'}
                           </TableCell>
                           <TableCell className="text-right">
                             <DropdownMenu>
@@ -2474,22 +2478,22 @@ export default function AccountsPage() {
                               <DropdownMenuContent align="end">
                                 <DropdownMenuItem onClick={() => handleCopyQwenCredentials(account)}>
                                   <IconCopy className="size-4 mr-2" />
-                                  复制凭证为JSON
+                                  {t('copyCredentialJson')}
                                 </DropdownMenuItem>
                                 <DropdownMenuItem onClick={() => handleRenameQwen(account)}>
                                   <IconEdit className="size-4 mr-2" />
-                                  重命名
+                                  {t('rename')}
                                 </DropdownMenuItem>
                                 <DropdownMenuItem onClick={() => handleToggleQwenStatus(account)}>
                                   {account.status === 1 ? (
                                     <>
                                       <IconToggleLeft className="size-4 mr-2" />
-                                      禁用
+                                      {t('disable')}
                                     </>
                                   ) : (
                                     <>
                                       <IconToggleRight className="size-4 mr-2" />
-                                      启用
+                                      {t('enable')}
                                     </>
                                   )}
                                 </DropdownMenuItem>
@@ -2498,7 +2502,7 @@ export default function AccountsPage() {
                                   className="text-red-600"
                                 >
                                   <IconTrash className="size-4 mr-2" />
-                                  删除
+                                  {t('deleteBtn')}
                                 </DropdownMenuItem>
                               </DropdownMenuContent>
                             </DropdownMenu>
@@ -2519,11 +2523,11 @@ export default function AccountsPage() {
             <CardHeader className="text-left">
               <div className="flex items-start justify-between gap-4">
                 <div>
-                  <CardTitle className="text-left">Codex账号</CardTitle>
+                  <CardTitle className="text-left">{t('codexAccounts')}</CardTitle>
                   <CardDescription className="text-left">
-                    共 {codexAccounts.length} 个账号
+                    {t('totalAccounts', { count: codexAccounts.length })}
                     {isRefreshingAllCodexQuotas && refreshAllCodexProgress
-                      ? `，正在刷新 ${refreshAllCodexProgress.current}/${refreshAllCodexProgress.total}`
+                      ? t('refreshingProgress', { current: refreshAllCodexProgress.current, total: refreshAllCodexProgress.total })
                       : ''}
                   </CardDescription>
                 </div>
@@ -2542,36 +2546,36 @@ export default function AccountsPage() {
                   ) : (
                     <IconRefresh className="size-4" />
                   )}
-                  <span className="ml-2">刷新全部剩余额度</span>
+                  <span className="ml-2">{t('refreshAllQuota')}</span>
                 </Button>
               </div>
             </CardHeader>
             <CardContent className="flex min-h-0 flex-1 flex-col">
               {isChannelLoading.codex ? (
                 <div className="flex items-center justify-center py-12">
-                  <MorphingSquare message="加载账号列表..." />
+                  <MorphingSquare message={t('loadingAccounts')} />
                 </div>
               ) : codexAccounts.length === 0 ? (
                 <div className="text-center py-12 text-muted-foreground">
-                  <p className="text-lg mb-2">暂无Codex账号</p>
-                  <p className="text-sm">点击“添加账号”按钮添加您的第一个Codex账号</p>
+                  <p className="text-lg mb-2">{t('noCodexAccounts')}</p>
+                  <p className="text-sm">{t('addFirstCodexAccount')}</p>
                 </div>
               ) : (
                 <div className="flex-1 min-h-0 overflow-auto -mx-6 px-6 md:mx-0 md:px-0">
                   <Table>
                     <TableHeader>
                       <TableRow>
-                        <TableHead className="min-w-[100px]">账号ID</TableHead>
-                        <TableHead className="min-w-[160px]">账号名称</TableHead>
-                        <TableHead className="min-w-[160px]">消耗Token</TableHead>
-                        <TableHead className="min-w-[120px]">订阅</TableHead>
-                        <TableHead className="min-w-[80px]">状态</TableHead>
-                        <TableHead className="min-w-[120px]">5小时/周剩余</TableHead>
-                        <TableHead className="min-w-[180px]">解冻时间</TableHead>
-                        <TableHead className="min-w-[180px]">Token过期</TableHead>
-                        <TableHead className="min-w-[180px]">添加时间</TableHead>
-                        <TableHead className="text-right min-w-[80px]">操作</TableHead>
-                        <TableHead className="min-w-[260px]">信息</TableHead>
+                        <TableHead className="min-w-[100px]">{t('accountId')}</TableHead>
+                        <TableHead className="min-w-[160px]">{t('accountName')}</TableHead>
+                        <TableHead className="min-w-[160px]">{t('tokenUsage')}</TableHead>
+                        <TableHead className="min-w-[120px]">{t('subscription')}</TableHead>
+                        <TableHead className="min-w-[80px]">{t('status')}</TableHead>
+                        <TableHead className="min-w-[120px]">{t('fiveHourWeekRemaining')}</TableHead>
+                        <TableHead className="min-w-[180px]">{t('unfreezeTime')}</TableHead>
+                        <TableHead className="min-w-[180px]">{t('tokenExpiry')}</TableHead>
+                        <TableHead className="min-w-[180px]">{t('addedTime')}</TableHead>
+                        <TableHead className="text-right min-w-[80px]">{t('actions')}</TableHead>
+                        <TableHead className="min-w-[260px]">{t('info')}</TableHead>
                       </TableRow>
                     </TableHeader>
                     <TableBody>
@@ -2581,7 +2585,7 @@ export default function AccountsPage() {
                             {account.account_id}
                           </TableCell>
                           <TableCell>
-                            {account.account_name || account.email || '未命名'}
+                            {account.account_name || account.email || t('unnamed')}
                           </TableCell>
                           <TableCell className="font-mono text-sm whitespace-nowrap">
                             {(() => {
@@ -2589,11 +2593,11 @@ export default function AccountsPage() {
                               const input = account.consumed_input_tokens ?? 0;
                               const output = account.consumed_output_tokens ?? 0;
                               const cached = account.consumed_cached_tokens ?? 0;
-                              const title = `输入 ${input.toLocaleString('zh-CN')} / 输出 ${output.toLocaleString('zh-CN')} / 缓存 ${cached.toLocaleString('zh-CN')}`;
+                              const title = `${t('input')} ${input.toLocaleString()} / ${t('output')} ${output.toLocaleString()} / ${t('cache')} ${cached.toLocaleString()}`;
 
                               return (
                                 <span title={title}>
-                                  {typeof total === 'number' ? total.toLocaleString('zh-CN') : '-'}
+                                  {typeof total === 'number' ? total.toLocaleString(locale) : '-'}
                                 </span>
                               );
                             })()}
@@ -2608,7 +2612,7 @@ export default function AccountsPage() {
                               variant={(account.effective_status ?? account.status) === 1 ? 'default' : 'secondary'}
                               className={account.is_frozen ? 'text-red-600' : ''}
                             >
-                              {account.is_frozen ? '冻结' : account.status === 1 ? '启用' : '禁用'}
+                              {account.is_frozen ? t('frozen') : account.status === 1 ? t('enabled') : t('disabled')}
                             </Badge>
                           </TableCell>
                           <TableCell className="font-mono text-sm whitespace-nowrap">
@@ -2637,16 +2641,16 @@ export default function AccountsPage() {
                           </TableCell>
                           <TableCell className="text-sm text-muted-foreground whitespace-nowrap">
                             {account.is_frozen
-                              ? (account.frozen_until ? new Date(account.frozen_until).toLocaleString('zh-CN') : '未知')
+                              ? (account.frozen_until ? new Date(account.frozen_until).toLocaleString() : t('unknown'))
                               : '-'}
                           </TableCell>
                           <TableCell className="text-sm text-muted-foreground whitespace-nowrap">
                             {account.token_expires_at
-                              ? new Date(account.token_expires_at).toLocaleString('zh-CN')
+                              ? new Date(account.token_expires_at).toLocaleString(locale)
                               : '-'}
                           </TableCell>
                           <TableCell className="text-sm text-muted-foreground whitespace-nowrap">
-                            {account.created_at ? new Date(account.created_at).toLocaleString('zh-CN') : '-'}
+                            {account.created_at ? new Date(account.created_at).toLocaleString(locale) : '-'}
                           </TableCell>
                           <TableCell className="text-right">
                             <DropdownMenu>
@@ -2658,37 +2662,37 @@ export default function AccountsPage() {
                               <DropdownMenuContent align="end">
                                 <DropdownMenuItem onClick={() => handleViewCodexDetail(account)}>
                                   <IconExternalLink className="size-4 mr-2" />
-                                  详细信息
+                                  {t('details')}
                                 </DropdownMenuItem>
                                 <DropdownMenuItem
                                   onClick={() => handleRefreshCodexOfficial(account)}
                                   disabled={isRefreshingAllCodexQuotas || refreshingCodexAccountId === account.account_id}
                                 >
                                   <IconRefresh className="size-4 mr-2" />
-                                  {refreshingCodexAccountId === account.account_id ? '刷新中...' : '刷新官方额度/限额'}
+                                  {refreshingCodexAccountId === account.account_id ? tc('refreshing') : t('refreshOfficialQuota')}
                                 </DropdownMenuItem>
                                 <DropdownMenuItem onClick={() => handleViewCodexWhamUsage(account)}>
                                   <IconChartBar className="size-4 mr-2" />
-                                  查看限额窗口
+                                  {t('viewWham')}
                                 </DropdownMenuItem>
                                 <DropdownMenuItem onClick={() => handleCopyCodexCredentials(account)}>
                                   <IconCopy className="size-4 mr-2" />
-                                  复制凭证为JSON
+                                  {t('copyCredentialJson')}
                                 </DropdownMenuItem>
                                 <DropdownMenuItem onClick={() => handleRenameCodex(account)}>
                                   <IconEdit className="size-4 mr-2" />
-                                  重命名
+                                  {t('rename')}
                                 </DropdownMenuItem>
                                 <DropdownMenuItem onClick={() => handleToggleCodexStatus(account)}>
                                   {account.status === 1 ? (
                                     <>
                                       <IconToggleLeft className="size-4 mr-2" />
-                                      禁用
+                                      {t('disable')}
                                     </>
                                   ) : (
                                     <>
                                       <IconToggleRight className="size-4 mr-2" />
-                                      启用
+                                      {t('enable')}
                                     </>
                                   )}
                                 </DropdownMenuItem>
@@ -2697,7 +2701,7 @@ export default function AccountsPage() {
                                   className="text-red-600"
                                 >
                                   <IconTrash className="size-4 mr-2" />
-                                  删除
+                                  {t('deleteBtn')}
                                 </DropdownMenuItem>
                               </DropdownMenuContent>
                             </DropdownMenu>
@@ -2711,7 +2715,7 @@ export default function AccountsPage() {
                                 account.quota_remaining === null || account.quota_remaining === undefined
                                   ? '-'
                                   : `${Number(account.quota_remaining).toFixed(2)}${account.quota_currency ? ` ${account.quota_currency}` : ''}`;
-                              const infoText = isRefreshing ? '刷新中...' : error || quotaText;
+                              const infoText = isRefreshing ? tc('refreshing') : error || quotaText;
 
                               return (
                                 <div
@@ -2737,32 +2741,32 @@ export default function AccountsPage() {
         {activeTab === 'gemini' && (
           <Card className="flex min-h-0 flex-1 flex-col">
             <CardHeader className="text-left">
-              <CardTitle className="text-left">GeminiCLI账号</CardTitle>
+              <CardTitle className="text-left">{t('geminiCliAccounts')}</CardTitle>
               <CardDescription className="text-left">
-                共 {geminiCliAccounts.length} 个账号
+                {t('totalAccounts', { count: geminiCliAccounts.length })}
               </CardDescription>
             </CardHeader>
             <CardContent className="flex min-h-0 flex-1 flex-col">
               {isChannelLoading.gemini ? (
                 <div className="flex items-center justify-center py-12">
-                  <MorphingSquare message="加载账号列表..." />
+                  <MorphingSquare message={t('loadingAccounts')} />
                 </div>
               ) : geminiCliAccounts.length === 0 ? (
                 <div className="text-center py-12 text-muted-foreground">
-                  <p className="text-lg mb-2">暂无GeminiCLI账号</p>
-                  <p className="text-sm">点击“添加账号”按钮添加您的第一个GeminiCLI账号</p>
+                  <p className="text-lg mb-2">{t('noGeminiCliAccounts')}</p>
+                  <p className="text-sm">{t('addFirstGeminiCliAccount')}</p>
                 </div>
               ) : (
                 <div className="flex-1 min-h-0 overflow-auto -mx-6 px-6 md:mx-0 md:px-0">
                   <Table>
                     <TableHeader>
                       <TableRow>
-                        <TableHead className="min-w-[100px]">账号ID</TableHead>
-                        <TableHead className="min-w-[200px]">邮箱</TableHead>
-                        <TableHead className="min-w-[180px]">项目ID</TableHead>
-                        <TableHead className="min-w-[80px]">状态</TableHead>
-                        <TableHead className="min-w-[100px]">添加时间</TableHead>
-                        <TableHead className="text-right min-w-[80px]">操作</TableHead>
+                        <TableHead className="min-w-[100px]">{t('accountId')}</TableHead>
+                        <TableHead className="min-w-[200px]">{t('email')}</TableHead>
+                        <TableHead className="min-w-[180px]">{t('projectId')}</TableHead>
+                        <TableHead className="min-w-[80px]">{t('status')}</TableHead>
+                        <TableHead className="min-w-[100px]">{t('addedTime')}</TableHead>
+                        <TableHead className="text-right min-w-[80px]">{t('actions')}</TableHead>
                       </TableRow>
                     </TableHeader>
                     <TableBody>
@@ -2781,11 +2785,11 @@ export default function AccountsPage() {
                           </TableCell>
                           <TableCell>
                             <Badge variant={account.status === 1 ? 'default' : 'secondary'}>
-                              {account.status === 1 ? '启用' : '禁用'}
+                              {account.status === 1 ? t('enabled') : t('disabled')}
                             </Badge>
                           </TableCell>
                           <TableCell className="text-sm text-muted-foreground whitespace-nowrap">
-                            {account.created_at ? new Date(account.created_at).toLocaleString('zh-CN') : '-'}
+                            {account.created_at ? new Date(account.created_at).toLocaleString(locale) : '-'}
                           </TableCell>
                           <TableCell className="text-right">
                             <DropdownMenu>
@@ -2797,26 +2801,26 @@ export default function AccountsPage() {
                               <DropdownMenuContent align="end">
                                 <DropdownMenuItem onClick={() => handleViewGeminiCliDetail(account)}>
                                   <IconInfoCircle className="size-4 mr-2" />
-                                  账户详情
+                                  {t('accountDetails')}
                                 </DropdownMenuItem>
                                 <DropdownMenuItem onClick={() => handleViewGeminiCliQuota(account)}>
                                   <IconChartBar className="size-4 mr-2" />
-                                  额度查询
+                                  {t('quotaQuery')}
                                 </DropdownMenuItem>
                                 <DropdownMenuItem onClick={() => handleCopyGeminiCLICredentials(account)}>
                                   <IconCopy className="size-4 mr-2" />
-                                  复制凭证为JSON
+                                  {t('copyCredentialJson')}
                                 </DropdownMenuItem>
                                 <DropdownMenuItem onClick={() => handleToggleGeminiCLIStatus(account)}>
                                   {account.status === 1 ? (
                                     <>
                                       <IconToggleLeft className="size-4 mr-2" />
-                                      禁用
+                                      {t('disable')}
                                     </>
                                   ) : (
                                     <>
                                       <IconToggleRight className="size-4 mr-2" />
-                                      启用
+                                      {t('enable')}
                                     </>
                                   )}
                                 </DropdownMenuItem>
@@ -2825,7 +2829,7 @@ export default function AccountsPage() {
                                   className="text-red-600"
                                 >
                                   <IconTrash className="size-4 mr-2" />
-                                  删除
+                                  {t('deleteBtn')}
                                 </DropdownMenuItem>
                               </DropdownMenuContent>
                             </DropdownMenu>
@@ -2844,33 +2848,33 @@ export default function AccountsPage() {
         {activeTab === 'zai-tts' && (
           <Card className="flex min-h-0 flex-1 flex-col">
             <CardHeader className="text-left">
-              <CardTitle className="text-left">ZAI TTS 账号</CardTitle>
+              <CardTitle className="text-left">{t('zaiTtsAccounts')}</CardTitle>
               <CardDescription className="text-left">
-                共 {zaiTtsAccounts.length} 个账号
+                {t('totalAccounts', { count: zaiTtsAccounts.length })}
               </CardDescription>
             </CardHeader>
             <CardContent className="flex min-h-0 flex-1 flex-col">
               {isChannelLoading['zai-tts'] ? (
                 <div className="flex items-center justify-center py-12">
-                  <MorphingSquare message="加载账号列表..." />
+                  <MorphingSquare message={t('loadingAccounts')} />
                 </div>
               ) : zaiTtsAccounts.length === 0 ? (
                 <div className="text-center py-12 text-muted-foreground">
-                  <p className="text-lg mb-2">暂无ZAI TTS账号</p>
-                  <p className="text-sm">点击“添加账号”按钮添加您的第一个 ZAI TTS 账号</p>
+                  <p className="text-lg mb-2">{t('noZaiTtsAccounts')}</p>
+                  <p className="text-sm">{t('addFirstZaiTtsAccount')}</p>
                 </div>
               ) : (
                 <div className="flex-1 min-h-0 overflow-auto -mx-6 px-6 md:mx-0 md:px-0">
                   <Table>
                     <TableHeader>
                       <TableRow>
-                        <TableHead className="min-w-[100px]">账号ID</TableHead>
-                        <TableHead className="min-w-[160px]">账号名称</TableHead>
+                        <TableHead className="min-w-[100px]">{t('accountId')}</TableHead>
+                        <TableHead className="min-w-[160px]">{t('accountName')}</TableHead>
                         <TableHead className="min-w-[180px]">ZAI_USERID</TableHead>
-                        <TableHead className="min-w-[140px]">音色ID</TableHead>
-                        <TableHead className="min-w-[80px]">状态</TableHead>
-                        <TableHead className="min-w-[140px]">添加时间</TableHead>
-                        <TableHead className="text-right min-w-[80px]">操作</TableHead>
+                        <TableHead className="min-w-[140px]">{t('voiceId')}</TableHead>
+                        <TableHead className="min-w-[80px]">{t('status')}</TableHead>
+                        <TableHead className="min-w-[140px]">{t('addedTime')}</TableHead>
+                        <TableHead className="text-right min-w-[80px]">{t('actions')}</TableHead>
                       </TableRow>
                     </TableHeader>
                     <TableBody>
@@ -2880,7 +2884,7 @@ export default function AccountsPage() {
                             {account.account_id}
                           </TableCell>
                           <TableCell>
-                            {account.account_name || '未命名'}
+                            {account.account_name || t('unnamed')}
                           </TableCell>
                           <TableCell className="font-mono text-sm">
                             {account.zai_user_id}
@@ -2890,11 +2894,11 @@ export default function AccountsPage() {
                           </TableCell>
                           <TableCell>
                             <Badge variant={account.status === 1 ? 'default' : 'secondary'}>
-                              {account.status === 1 ? '启用' : '禁用'}
+                              {account.status === 1 ? t('enabled') : t('disabled')}
                             </Badge>
                           </TableCell>
                           <TableCell className="text-sm text-muted-foreground whitespace-nowrap">
-                            {account.created_at ? new Date(account.created_at).toLocaleString('zh-CN') : '-'}
+                            {account.created_at ? new Date(account.created_at).toLocaleString(locale) : '-'}
                           </TableCell>
                           <TableCell className="text-right">
                             <DropdownMenu>
@@ -2906,18 +2910,18 @@ export default function AccountsPage() {
                               <DropdownMenuContent align="end">
                                 <DropdownMenuItem onClick={() => handleEditZaiTtsAccount(account)}>
                                   <IconEdit className="size-4 mr-2" />
-                                  编辑配置
+                                  {t('editConfig')}
                                 </DropdownMenuItem>
                                 <DropdownMenuItem onClick={() => handleToggleZaiTtsStatus(account)}>
                                   {account.status === 1 ? (
                                     <>
                                       <IconToggleLeft className="size-4 mr-2" />
-                                      禁用
+                                      {t('disable')}
                                     </>
                                   ) : (
                                     <>
                                       <IconToggleRight className="size-4 mr-2" />
-                                      启用
+                                      {t('enable')}
                                     </>
                                   )}
                                 </DropdownMenuItem>
@@ -2926,7 +2930,7 @@ export default function AccountsPage() {
                                   className="text-red-600"
                                 >
                                   <IconTrash className="size-4 mr-2" />
-                                  删除
+                                  {t('deleteBtn')}
                                 </DropdownMenuItem>
                               </DropdownMenuContent>
                             </DropdownMenu>
@@ -2945,32 +2949,32 @@ export default function AccountsPage() {
         {activeTab === 'zai-image' && (
           <Card className="flex min-h-0 flex-1 flex-col">
             <CardHeader className="text-left">
-              <CardTitle className="text-left">ZAI Image 账号</CardTitle>
+              <CardTitle className="text-left">{t('zaiImageAccounts')}</CardTitle>
               <CardDescription className="text-left">
-                共 {zaiImageAccounts.length} 个账号
+                {t('totalAccounts', { count: zaiImageAccounts.length })}
               </CardDescription>
             </CardHeader>
             <CardContent className="flex min-h-0 flex-1 flex-col">
               {isChannelLoading['zai-image'] ? (
                 <div className="flex items-center justify-center py-12">
-                  <MorphingSquare message="加载账号列表..." />
+                  <MorphingSquare message={t('loadingAccounts')} />
                 </div>
               ) : zaiImageAccounts.length === 0 ? (
                 <div className="text-center py-12 text-muted-foreground">
-                  <p className="text-lg mb-2">暂无ZAI Image账号</p>
-                  <p className="text-sm">点击“添加账号”按钮添加您的第一个 ZAI Image 账号</p>
+                  <p className="text-lg mb-2">{t('noZaiImageAccounts')}</p>
+                  <p className="text-sm">{t('addFirstZaiImageAccount')}</p>
                 </div>
               ) : (
                 <div className="flex-1 min-h-0 overflow-auto -mx-6 px-6 md:mx-0 md:px-0">
                   <Table>
                     <TableHeader>
                       <TableRow>
-                        <TableHead className="min-w-[100px]">账号ID</TableHead>
-                        <TableHead className="min-w-[220px]">账号名称</TableHead>
-                        <TableHead className="min-w-[80px]">状态</TableHead>
-                        <TableHead className="min-w-[160px]">添加时间</TableHead>
-                        <TableHead className="min-w-[160px]">最后使用</TableHead>
-                        <TableHead className="text-right min-w-[80px]">操作</TableHead>
+                        <TableHead className="min-w-[100px]">{t('accountId')}</TableHead>
+                        <TableHead className="min-w-[220px]">{t('accountName')}</TableHead>
+                        <TableHead className="min-w-[80px]">{t('status')}</TableHead>
+                        <TableHead className="min-w-[160px]">{t('addedTime')}</TableHead>
+                        <TableHead className="min-w-[160px]">{t('lastUsed')}</TableHead>
+                        <TableHead className="text-right min-w-[80px]">{t('actions')}</TableHead>
                       </TableRow>
                     </TableHeader>
                     <TableBody>
@@ -2980,18 +2984,18 @@ export default function AccountsPage() {
                             {account.account_id}
                           </TableCell>
                           <TableCell>
-                            {account.account_name || '未命名'}
+                            {account.account_name || t('unnamed')}
                           </TableCell>
                           <TableCell>
                             <Badge variant={account.status === 1 ? 'default' : 'secondary'}>
-                              {account.status === 1 ? '启用' : '禁用'}
+                              {account.status === 1 ? t('enabled') : t('disabled')}
                             </Badge>
                           </TableCell>
                           <TableCell className="text-sm text-muted-foreground whitespace-nowrap">
-                            {account.created_at ? new Date(account.created_at).toLocaleString('zh-CN') : '-'}
+                            {account.created_at ? new Date(account.created_at).toLocaleString(locale) : '-'}
                           </TableCell>
                           <TableCell className="text-sm text-muted-foreground whitespace-nowrap">
-                            {account.last_used_at ? new Date(account.last_used_at).toLocaleString('zh-CN') : '-'}
+                            {account.last_used_at ? new Date(account.last_used_at).toLocaleString(locale) : '-'}
                           </TableCell>
                           <TableCell className="text-right">
                             <DropdownMenu>
@@ -3003,18 +3007,18 @@ export default function AccountsPage() {
                               <DropdownMenuContent align="end">
                                 <DropdownMenuItem onClick={() => handleEditZaiImageAccount(account)}>
                                   <IconEdit className="size-4 mr-2" />
-                                  编辑配置
+                                  {t('editConfig')}
                                 </DropdownMenuItem>
                                 <DropdownMenuItem onClick={() => handleToggleZaiImageStatus(account)}>
                                   {account.status === 1 ? (
                                     <>
                                       <IconToggleLeft className="size-4 mr-2" />
-                                      禁用
+                                      {t('disable')}
                                     </>
                                   ) : (
                                     <>
                                       <IconToggleRight className="size-4 mr-2" />
-                                      启用
+                                      {t('enable')}
                                     </>
                                   )}
                                 </DropdownMenuItem>
@@ -3023,7 +3027,7 @@ export default function AccountsPage() {
                                   className="text-red-600"
                                 >
                                   <IconTrash className="size-4 mr-2" />
-                                  删除
+                                  {t('deleteBtn')}
                                 </DropdownMenuItem>
                               </DropdownMenuContent>
                             </DropdownMenu>
@@ -3049,16 +3053,16 @@ export default function AccountsPage() {
       <Dialog open={isQuotaDialogOpen} onOpenChange={setIsQuotaDialogOpen}>
         <DialogContent className="max-w-[95vw] sm:max-w-[900px] max-h-[90vh] p-0">
           <DialogHeader className="px-4 pt-6 pb-2 md:px-6 text-left">
-            <DialogTitle className="text-left">账号配额详情</DialogTitle>
+            <DialogTitle className="text-left">{t('quotaDetails')}</DialogTitle>
             <DialogDescription className="break-all text-left">
-              账号 ID: {currentAccount?.cookie_id}
+              {t('accountIdLabel', { id: currentAccount?.cookie_id ?? '' })}
             </DialogDescription>
           </DialogHeader>
 
           <div className="px-4 pb-6 md:px-6 overflow-y-auto max-h-[calc(90vh-120px)]">
             {isLoadingQuotas ? (
               <div className="flex items-center justify-center py-12">
-                <MorphingSquare message="加载配额信息..." />
+                <MorphingSquare message={t('loadingQuota')} />
               </div>
             ) : quotas && Array.isArray(quotas) && quotas.length > 0 ? (
               <div className="overflow-x-auto -mx-4 md:mx-0">
@@ -3067,11 +3071,11 @@ export default function AccountsPage() {
                     <Table>
                       <TableHeader>
                         <TableRow>
-                          <TableHead className="min-w-[160px] sticky left-0 bg-background z-10">模型名称</TableHead>
-                          <TableHead className="min-w-[90px]">配额</TableHead>
-                          <TableHead className="min-w-[70px]">状态</TableHead>
-                          <TableHead className="min-w-[140px]">重置时间</TableHead>
-                          <TableHead className="text-right min-w-[70px] sticky right-0 bg-background z-10">操作</TableHead>
+                          <TableHead className="min-w-[160px] sticky left-0 bg-background z-10">{t('modelName')}</TableHead>
+                          <TableHead className="min-w-[90px]">{t('quota')}</TableHead>
+                          <TableHead className="min-w-[70px]">{t('status')}</TableHead>
+                          <TableHead className="min-w-[140px]">{t('resetTime')}</TableHead>
+                          <TableHead className="text-right min-w-[70px] sticky right-0 bg-background z-10">{t('actions')}</TableHead>
                         </TableRow>
                       </TableHeader>
                       <TableBody>
@@ -3090,7 +3094,7 @@ export default function AccountsPage() {
                             </TableCell>
                             <TableCell>
                               <span className={`text-xs md:text-sm ${quota.status === 1 ? 'text-green-600' : 'text-muted-foreground'}`}>
-                                {quota.status === 1 ? '正常' : '禁用'}
+                                {quota.status === 1 ? t('normal') : t('disabled')}
                               </span>
                             </TableCell>
                             <TableCell className="text-xs md:text-sm text-muted-foreground whitespace-nowrap">
@@ -3101,7 +3105,7 @@ export default function AccountsPage() {
                                   hour: '2-digit',
                                   minute: '2-digit'
                                 })
-                                : '无限制'
+                                : t('unlimited')
                               }
                             </TableCell>
                             <TableCell className="text-right sticky right-0 bg-background z-10">
@@ -3120,7 +3124,7 @@ export default function AccountsPage() {
               </div>
             ) : (
               <div className="text-center py-12 text-muted-foreground">
-                <p className="text-sm">暂无配额信息</p>
+                <p className="text-sm">{t('noQuotaInfo')}</p>
               </div>
             )}
           </div>
@@ -3144,14 +3148,14 @@ export default function AccountsPage() {
       >
         <DialogContent className="sm:max-w-[520px]">
           <DialogHeader>
-            <DialogTitle>编辑 ZAI TTS 账号</DialogTitle>
+            <DialogTitle>{t('editZaiTts')}</DialogTitle>
             <DialogDescription>
-              {editingZaiTtsAccount ? `账号ID: ${editingZaiTtsAccount.account_id}` : ''}
+              {editingZaiTtsAccount ? t('accountIdLabel', { id: editingZaiTtsAccount.account_id }) : ''}
             </DialogDescription>
           </DialogHeader>
           <div className="grid gap-4 py-2">
             <div className="grid gap-2">
-              <Label htmlFor="zai-tts-edit-name">账号名称</Label>
+              <Label htmlFor="zai-tts-edit-name">{t('accountNameLabel')}</Label>
               <Input
                 id="zai-tts-edit-name"
                 value={zaiTtsEditAccountName}
@@ -3167,7 +3171,7 @@ export default function AccountsPage() {
               />
             </div>
             <div className="grid gap-2">
-              <Label htmlFor="zai-tts-edit-token">ZAI_TOKEN（留空不修改）</Label>
+              <Label htmlFor="zai-tts-edit-token">{t('zaiTokenHint')}</Label>
               <Input
                 id="zai-tts-edit-token"
                 value={zaiTtsEditToken}
@@ -3175,7 +3179,7 @@ export default function AccountsPage() {
               />
             </div>
             <div className="grid gap-2">
-              <Label htmlFor="zai-tts-edit-voice">音色ID</Label>
+              <Label htmlFor="zai-tts-edit-voice">{t('voiceIdLabel')}</Label>
               <Input
                 id="zai-tts-edit-voice"
                 value={zaiTtsEditVoiceId}
@@ -3185,10 +3189,10 @@ export default function AccountsPage() {
           </div>
           <DialogFooter className="gap-2">
             <Button variant="outline" onClick={() => setIsZaiTtsEditDialogOpen(false)}>
-              取消
+              {tc('cancel')}
             </Button>
             <Button onClick={handleSubmitZaiTtsEdit} disabled={isUpdatingZaiTts}>
-              {isUpdatingZaiTts ? '保存中...' : '保存'}
+              {isUpdatingZaiTts ? tc('saving') : tc('save')}
             </Button>
           </DialogFooter>
         </DialogContent>
@@ -3209,14 +3213,14 @@ export default function AccountsPage() {
       >
         <DialogContent className="sm:max-w-[520px]">
           <DialogHeader>
-            <DialogTitle>编辑 ZAI Image 账号</DialogTitle>
+            <DialogTitle>{t('editZaiImage')}</DialogTitle>
             <DialogDescription>
-              {editingZaiImageAccount ? `账号ID: ${editingZaiImageAccount.account_id}` : ''}
+              {editingZaiImageAccount ? t('accountIdLabel', { id: editingZaiImageAccount.account_id }) : ''}
             </DialogDescription>
           </DialogHeader>
           <div className="grid gap-4 py-2">
             <div className="grid gap-2">
-              <Label htmlFor="zai-image-edit-name">账号名称</Label>
+              <Label htmlFor="zai-image-edit-name">{t('accountNameLabel')}</Label>
               <Input
                 id="zai-image-edit-name"
                 value={zaiImageEditAccountName}
@@ -3224,7 +3228,7 @@ export default function AccountsPage() {
               />
             </div>
             <div className="grid gap-2">
-              <Label htmlFor="zai-image-edit-token">ZAI_TOKEN（留空不修改）</Label>
+              <Label htmlFor="zai-image-edit-token">{t('zaiTokenHint')}</Label>
               <Input
                 id="zai-image-edit-token"
                 value={zaiImageEditToken}
@@ -3234,16 +3238,16 @@ export default function AccountsPage() {
           </div>
           <DialogFooter className="gap-2">
             <Button variant="outline" onClick={() => setIsZaiImageEditDialogOpen(false)}>
-              取消
+              {tc('cancel')}
             </Button>
             <Button onClick={handleSubmitZaiImageEdit} disabled={isUpdatingZaiImage}>
-              {isUpdatingZaiImage ? '保存中...' : '保存'}
+              {isUpdatingZaiImage ? tc('saving') : tc('save')}
             </Button>
           </DialogFooter>
         </DialogContent>
       </Dialog>
 
-      {/* GeminiCLI 额度查询 Dialog */}
+      {/* GeminiCLI {t('quotaQuery')} Dialog */}
       <Dialog
         open={isGeminiCliQuotaDialogOpen}
         onOpenChange={(open) => {
@@ -3257,19 +3261,19 @@ export default function AccountsPage() {
       >
         <DialogContent className="max-w-[95vw] sm:max-w-[900px] max-h-[90vh] p-0">
           <DialogHeader className="px-4 pt-6 pb-2 md:px-6 text-left">
-            <DialogTitle className="text-left">GeminiCLI 额度信息</DialogTitle>
+            <DialogTitle className="text-left">{t('geminiCliQuota')}</DialogTitle>
             <DialogDescription className="break-all text-left">
-              {geminiCliQuotaAccount ? `账号ID: ${geminiCliQuotaAccount.account_id}` : ''}
+              {geminiCliQuotaAccount ? t('accountIdLabel', { id: geminiCliQuotaAccount.account_id }) : ''}
               {geminiCliQuotaData?.project_id ? ` | Project: ${geminiCliQuotaData.project_id}` : ''}
               <br />
-              重置时间按中国时区（UTC+8）展示
+              {t('resetTimeTimezone')}
             </DialogDescription>
           </DialogHeader>
 
           <div className="px-4 pb-6 md:px-6 overflow-y-auto max-h-[calc(90vh-120px)]">
             {isLoadingGeminiCliQuota ? (
               <div className="flex items-center justify-center py-12">
-                <MorphingSquare message="查询额度信息..." />
+                <MorphingSquare message={t('loadingQuota')} />
               </div>
             ) : geminiCliQuotaData && Array.isArray(geminiCliQuotaData.buckets) && geminiCliQuotaData.buckets.length > 0 ? (
               <div className="overflow-x-auto -mx-4 md:mx-0">
@@ -3278,9 +3282,9 @@ export default function AccountsPage() {
                     <Table>
                       <TableHeader>
                         <TableRow>
-                          <TableHead className="min-w-[120px]">层级</TableHead>
-                          <TableHead className="min-w-[120px]">剩余比例</TableHead>
-                          <TableHead className="min-w-[200px]">重置时间</TableHead>
+                          <TableHead className="min-w-[120px]">{t('tier')}</TableHead>
+                          <TableHead className="min-w-[120px]">{t('remainingRatio')}</TableHead>
+                          <TableHead className="min-w-[200px]">{t('resetTime')}</TableHead>
                         </TableRow>
                       </TableHeader>
                       <TableBody>
@@ -3311,26 +3315,26 @@ export default function AccountsPage() {
               </div>
             ) : (
               <div className="text-center py-12 text-muted-foreground">
-                <p className="text-sm">暂无额度信息</p>
+                <p className="text-sm">{t('noQuotaInfo')}</p>
               </div>
             )}
           </div>
         </DialogContent>
       </Dialog>
 
-      {/* 重命名 Kiro 账号 Dialog */}
+      {/* {t('rename')} Kiro 账号 Dialog */}
       <Dialog open={isRenameDialogOpen} onOpenChange={setIsRenameDialogOpen}>
         <DialogContent className="sm:max-w-[425px]">
           <DialogHeader>
-            <DialogTitle>重命名账号</DialogTitle>
+            <DialogTitle>{t('renameAccount')}</DialogTitle>
           </DialogHeader>
 
           <div className="space-y-4 py-4">
             <div className="space-y-2">
-              <Label htmlFor="account-name">新的账号名称</Label>
+              <Label htmlFor="account-name">{t('newAccountName')}</Label>
               <Input
                 id="account-name"
-                placeholder="输入账号名称"
+                placeholder={t('enterAccountName')}
                 value={newAccountName}
                 onChange={(e) => setNewAccountName(e.target.value)}
                 maxLength={50}
@@ -3349,7 +3353,7 @@ export default function AccountsPage() {
               onClick={() => setIsRenameDialogOpen(false)}
               disabled={isRenaming}
             >
-              取消
+              {tc('cancel')}
             </Button>
             <Button
               onClick={handleSubmitRename}
@@ -3358,29 +3362,29 @@ export default function AccountsPage() {
               {isRenaming ? (
                 <>
                   <MorphingSquare className="size-4 mr-2" />
-                  保存中...
+                  {tc('saving')}
                 </>
               ) : (
-                '保存'
+                tc('save')
               )}
             </Button>
           </DialogFooter>
         </DialogContent>
       </Dialog>
 
-      {/* 重命名 Qwen 账号 Dialog */}
+      {/* {t('rename')} Qwen 账号 Dialog */}
       <Dialog open={isQwenRenameDialogOpen} onOpenChange={setIsQwenRenameDialogOpen}>
         <DialogContent className="sm:max-w-[425px]">
           <DialogHeader>
-            <DialogTitle>重命名账号</DialogTitle>
+            <DialogTitle>{t('renameAccount')}</DialogTitle>
           </DialogHeader>
 
           <div className="space-y-4 py-4">
             <div className="space-y-2">
-              <Label htmlFor="qwen-account-name">新的账号名称</Label>
+              <Label htmlFor="qwen-account-name">{t('newAccountName')}</Label>
               <Input
                 id="qwen-account-name"
-                placeholder="输入账号名称"
+                placeholder={t('enterAccountName')}
                 value={newQwenAccountName}
                 onChange={(e) => setNewQwenAccountName(e.target.value)}
                 maxLength={50}
@@ -3399,7 +3403,7 @@ export default function AccountsPage() {
               onClick={() => setIsQwenRenameDialogOpen(false)}
               disabled={isRenamingQwen}
             >
-              取消
+              {tc('cancel')}
             </Button>
             <Button
               onClick={handleSubmitQwenRename}
@@ -3408,29 +3412,29 @@ export default function AccountsPage() {
               {isRenamingQwen ? (
                 <>
                   <MorphingSquare className="size-4 mr-2" />
-                  保存中...
+                  {tc('saving')}
                 </>
               ) : (
-                '保存'
+                tc('save')
               )}
             </Button>
           </DialogFooter>
         </DialogContent>
       </Dialog>
 
-      {/* 重命名 Codex 账号 Dialog */}
+      {/* {t('rename')} Codex 账号 Dialog */}
       <Dialog open={isCodexRenameDialogOpen} onOpenChange={setIsCodexRenameDialogOpen}>
         <DialogContent className="sm:max-w-[425px]">
           <DialogHeader>
-            <DialogTitle>重命名账号</DialogTitle>
+            <DialogTitle>{t('renameAccount')}</DialogTitle>
           </DialogHeader>
 
           <div className="space-y-4 py-4">
             <div className="space-y-2">
-              <Label htmlFor="codex-account-name">新的账号名称</Label>
+              <Label htmlFor="codex-account-name">{t('newAccountName')}</Label>
               <Input
                 id="codex-account-name"
-                placeholder="输入账号名称"
+                placeholder={t('enterAccountName')}
                 value={newCodexAccountName}
                 onChange={(e) => setNewCodexAccountName(e.target.value)}
                 maxLength={50}
@@ -3449,7 +3453,7 @@ export default function AccountsPage() {
               onClick={() => setIsCodexRenameDialogOpen(false)}
               disabled={isRenamingCodex}
             >
-              取消
+              {tc('cancel')}
             </Button>
             <Button
               onClick={handleSubmitCodexRename}
@@ -3458,29 +3462,29 @@ export default function AccountsPage() {
               {isRenamingCodex ? (
                 <>
                   <MorphingSquare className="size-4 mr-2" />
-                  保存中...
+                  {tc('saving')}
                 </>
               ) : (
-                '保存'
+                tc('save')
               )}
             </Button>
           </DialogFooter>
         </DialogContent>
       </Dialog>
 
-      {/* 重命名 Antigravity 账号 Dialog */}
+      {/* {t('rename')} Antigravity 账号 Dialog */}
       <Dialog open={isAntigravityRenameDialogOpen} onOpenChange={setIsAntigravityRenameDialogOpen}>
         <DialogContent className="sm:max-w-[425px]">
           <DialogHeader>
-            <DialogTitle>重命名账号</DialogTitle>
+            <DialogTitle>{t('renameAccount')}</DialogTitle>
           </DialogHeader>
 
           <div className="space-y-4 py-4">
             <div className="space-y-2">
-              <Label htmlFor="antigravity-account-name">新的账号名称</Label>
+              <Label htmlFor="antigravity-account-name">{t('newAccountName')}</Label>
               <Input
                 id="antigravity-account-name"
-                placeholder="输入账号名称"
+                placeholder={t('enterAccountName')}
                 value={newAntigravityAccountName}
                 onChange={(e) => setNewAntigravityAccountName(e.target.value)}
                 maxLength={50}
@@ -3499,7 +3503,7 @@ export default function AccountsPage() {
               onClick={() => setIsAntigravityRenameDialogOpen(false)}
               disabled={isRenamingAntigravity}
             >
-              取消
+              {tc('cancel')}
             </Button>
             <Button
               onClick={handleSubmitAntigravityRename}
@@ -3508,10 +3512,10 @@ export default function AccountsPage() {
               {isRenamingAntigravity ? (
                 <>
                   <MorphingSquare className="size-4 mr-2" />
-                  保存中...
+                  {tc('saving')}
                 </>
               ) : (
-                '保存'
+                tc('save')
               )}
             </Button>
           </DialogFooter>
@@ -3536,15 +3540,15 @@ export default function AccountsPage() {
       >
         <DialogContent className="sm:max-w-[520px]">
           <DialogHeader>
-            <DialogTitle>修改 Project ID</DialogTitle>
+            <DialogTitle>{t('editProjectIdTitle')}</DialogTitle>
             <DialogDescription className="break-all">
-              {projectIdEditingAccount ? `账号ID: ${projectIdEditingAccount.cookie_id}` : ''}
+              {projectIdEditingAccount ? t('accountIdLabel', { id: projectIdEditingAccount.cookie_id }) : ''}
             </DialogDescription>
           </DialogHeader>
 
           <div className="space-y-4 py-4">
             <div className="space-y-2">
-              <Label>从列表选择</Label>
+              <Label>{t('selectFromList')}</Label>
               <Select
                 value={projectIdSelectValue}
                 onValueChange={(value) => {
@@ -3557,10 +3561,10 @@ export default function AccountsPage() {
                   <SelectValue
                     placeholder={
                       isLoadingProjects
-                        ? '加载中...'
+                        ? tc('loading')
                         : accountProjects
-                          ? '选择一个项目'
-                          : '未加载项目列表'
+                          ? t('selectProject')
+                          : t('projectListNotLoaded')
                     }
                   />
                 </SelectTrigger>
@@ -3575,16 +3579,16 @@ export default function AccountsPage() {
               </Select>
               {accountProjects?.default_project_id ? (
                 <p className="text-xs text-muted-foreground break-all">
-                  默认建议：{accountProjects.default_project_id}
+                  {t('defaultSuggestion', { id: accountProjects.default_project_id })}
                 </p>
               ) : null}
             </div>
 
             <div className="space-y-2">
-              <Label htmlFor="project-id-input">自定义 Project ID</Label>
+              <Label htmlFor="project-id-input">{t('customProjectId')}</Label>
               <Input
                 id="project-id-input"
-                placeholder="例如：xxx-yyy-zzz"
+                placeholder={t('projectIdPlaceholder')}
                 value={projectIdInput}
                 onChange={(e) => {
                   const value = e.target.value;
@@ -3598,7 +3602,7 @@ export default function AccountsPage() {
                 }}
                 disabled={isUpdatingProjectId}
               />
-              <p className="text-xs text-muted-foreground">保存后写入并优先使用。</p>
+              <p className="text-xs text-muted-foreground">{t('projectIdSaveHint')}</p>
             </div>
           </div>
 
@@ -3608,7 +3612,7 @@ export default function AccountsPage() {
               onClick={() => setIsProjectIdDialogOpen(false)}
               disabled={isUpdatingProjectId}
             >
-              取消
+              {tc('cancel')}
             </Button>
             <Button
               onClick={handleSubmitProjectId}
@@ -3617,10 +3621,10 @@ export default function AccountsPage() {
               {isUpdatingProjectId ? (
                 <>
                   <MorphingSquare className="size-4 mr-2" />
-                  保存中...
+                  {tc('saving')}
                 </>
               ) : (
-                '保存'
+                tc('save')
               )}
             </Button>
           </DialogFooter>
@@ -3630,39 +3634,39 @@ export default function AccountsPage() {
       <ResponsiveDialog open={isAntigravityDetailDialogOpen} onOpenChange={setIsAntigravityDetailDialogOpen} dismissible={false}>
         <ResponsiveDialogContent className="sm:max-w-[600px] max-h-[90vh] flex flex-col p-0" showHandle={false}>
           <ResponsiveDialogHeader className="shrink-0 px-4 pt-4 pb-2 border-b">
-            <ResponsiveDialogTitle>账号详细信息</ResponsiveDialogTitle>
+            <ResponsiveDialogTitle>{t('accountDetails')}</ResponsiveDialogTitle>
           </ResponsiveDialogHeader>
 
           <div className="flex-1 overflow-y-auto px-4 py-4">
             {isLoadingAntigravityDetail ? (
               <div className="flex items-center justify-center py-12">
-                <MorphingSquare message="加载账号信息..." />
+                <MorphingSquare message={t('loadingAccountInfo')} />
               </div>
             ) : antigravityDetail ? (
               <div className="space-y-6">
                 <div className="space-y-3">
-                  <h3 className="text-sm font-semibold text-muted-foreground">基本信息</h3>
+                  <h3 className="text-sm font-semibold text-muted-foreground">{t('basicInfo')}</h3>
                   <div className="grid grid-cols-2 gap-4">
                     <div className="space-y-1">
-                      <Label className="text-xs text-muted-foreground">账号ID</Label>
+                      <Label className="text-xs text-muted-foreground">{t('accountIdField')}</Label>
                       <p className="text-sm font-mono break-all">{antigravityDetail.cookie_id}</p>
                     </div>
                     <div className="space-y-1">
-                      <Label className="text-xs text-muted-foreground">邮箱</Label>
-                      <p className="text-sm break-all">{antigravityDetail.email || '未提供邮箱'}</p>
+                      <Label className="text-xs text-muted-foreground">{t('emailField')}</Label>
+                      <p className="text-sm break-all">{antigravityDetail.email || t('noEmail')}</p>
                     </div>
                     <div className="space-y-1 col-span-2">
                       <Label className="text-xs text-muted-foreground">Project ID</Label>
                       <p className="text-sm font-mono break-all">
-                        {accounts.find(a => a.cookie_id === antigravityDetail.cookie_id)?.project_id_0 || '未获取'}
+                        {accounts.find(a => a.cookie_id === antigravityDetail.cookie_id)?.project_id_0 || t('notObtained')}
                       </p>
                     </div>
                     <div className="space-y-1">
-                      <Label className="text-xs text-muted-foreground">账号名称</Label>
-                      <p className="text-sm">{antigravityDetail.name || '未命名'}</p>
+                      <Label className="text-xs text-muted-foreground">{t('accountNameLabel')}</Label>
+                      <p className="text-sm">{antigravityDetail.name || t('unnamed')}</p>
                     </div>
                     <div className="space-y-1">
-                      <Label className="text-xs text-muted-foreground">订阅层</Label>
+                      <Label className="text-xs text-muted-foreground">{t('subscriptionTier')}</Label>
                       <Badge variant="secondary">
                         {antigravityDetail.subscription_tier ||
                           antigravityDetail.subscription_tier_raw ||
@@ -3670,9 +3674,9 @@ export default function AccountsPage() {
                       </Badge>
                     </div>
                     <div className="space-y-1 col-span-2">
-                      <Label className="text-xs text-muted-foreground">导入时间</Label>
+                      <Label className="text-xs text-muted-foreground">{t('importTime')}</Label>
                       <p className="text-sm">
-                        {new Date(antigravityDetail.created_at).toLocaleString('zh-CN')}
+                        {new Date(antigravityDetail.created_at).toLocaleString()}
                       </p>
                     </div>
                   </div>
@@ -3680,14 +3684,14 @@ export default function AccountsPage() {
               </div>
             ) : (
               <div className="text-center py-12 text-muted-foreground">
-                <p className="text-sm">暂无账号详情</p>
+                <p className="text-sm">{t('noAccountDetails')}</p>
               </div>
             )}
           </div>
 
           <ResponsiveDialogFooter className="shrink-0 px-4 pb-4 pt-2 border-t">
             <Button variant="outline" onClick={() => setIsAntigravityDetailDialogOpen(false)}>
-              关闭
+              {tc('close')}
             </Button>
           </ResponsiveDialogFooter>
       </ResponsiveDialogContent>
@@ -3707,16 +3711,16 @@ export default function AccountsPage() {
       >
         <DialogContent className="max-w-[95vw] sm:max-w-[720px] max-h-[90vh] p-0">
           <DialogHeader className="px-4 pt-6 pb-2 md:px-6 text-left">
-            <DialogTitle className="text-left">Codex 限额窗口</DialogTitle>
+            <DialogTitle className="text-left">{t('codexWhamWindow')}</DialogTitle>
             <DialogDescription className="break-all text-left">
-              账号 ID: {codexWhamAccount?.account_id}
+              {t('accountIdLabel', { id: codexWhamAccount?.account_id ?? '' })}
             </DialogDescription>
           </DialogHeader>
 
           <div className="px-4 pb-6 md:px-6 overflow-y-auto max-h-[calc(90vh-150px)]">
             {isLoadingCodexWham ? (
               <div className="flex items-center justify-center py-12">
-                <MorphingSquare message="加载限额窗口..." />
+                <MorphingSquare message={t('loadingWham')} />
               </div>
             ) : codexWhamData?.parsed ? (
               <div className="space-y-4">
@@ -3725,17 +3729,17 @@ export default function AccountsPage() {
                     {codexWhamData.parsed.plan_type || codexWhamAccount?.chatgpt_plan_type || '-'}
                   </Badge>
                   <span className="text-muted-foreground">
-                    拉取时间：{new Date(codexWhamData.fetched_at).toLocaleString('zh-CN')}
+                    {t('fetchedAt', { time: new Date(codexWhamData.fetched_at).toLocaleString() })}
                   </span>
                 </div>
 
                 <Table>
                   <TableHeader>
                     <TableRow>
-                      <TableHead className="min-w-[140px]">窗口</TableHead>
-                      <TableHead className="min-w-[90px]">已用(%)</TableHead>
-                      <TableHead className="min-w-[90px]">剩余(%)</TableHead>
-                      <TableHead className="min-w-[180px]">重置时间</TableHead>
+                      <TableHead className="min-w-[140px]">{t('window')}</TableHead>
+                      <TableHead className="min-w-[90px]">{t('usedPercent')}</TableHead>
+                      <TableHead className="min-w-[90px]">{t('remainingPercent')}</TableHead>
+                      <TableHead className="min-w-[180px]">{t('resetTime')}</TableHead>
                     </TableRow>
                   </TableHeader>
                   <TableBody>
@@ -3743,8 +3747,8 @@ export default function AccountsPage() {
                       const w5 = codexWhamData.parsed.rate_limit?.primary_window;
                       const ww = codexWhamData.parsed.rate_limit?.secondary_window;
                       const rows = [
-                        { key: '5h' as const, name: '5 小时限额', w: w5 },
-                        { key: 'week' as const, name: '周限额', w: ww },
+                        { key: '5h' as const, name: t('fiveHourLimit'), w: w5 },
+                        { key: 'week' as const, name: t('weeklyLimit'), w: ww },
                       ];
 
                       return rows.map((row) => {
@@ -3762,7 +3766,7 @@ export default function AccountsPage() {
                           }
                         }
                         const remaining = typeof used === 'number' ? Math.max(0, 100 - used) : null;
-                        const resetAt = resetAtRaw ? new Date(resetAtRaw).toLocaleString('zh-CN') : '-';
+                        const resetAt = resetAtRaw ? new Date(resetAtRaw).toLocaleString(locale) : '-';
 
                         return (
                           <TableRow key={row.name}>
@@ -3785,14 +3789,14 @@ export default function AccountsPage() {
               </div>
             ) : (
               <div className="text-center py-12 text-muted-foreground">
-                <p className="text-sm">暂无限额信息</p>
+                <p className="text-sm">{t('noWhamInfo')}</p>
               </div>
             )}
           </div>
 
           <DialogFooter className="px-4 pb-4 md:px-6">
             <Button variant="outline" onClick={() => setIsCodexWhamDialogOpen(false)}>
-              关闭
+              {tc('close')}
             </Button>
             <Button
               onClick={() => codexWhamAccount && handleViewCodexWhamUsage(codexWhamAccount)}
@@ -3801,10 +3805,10 @@ export default function AccountsPage() {
               {isLoadingCodexWham ? (
                 <>
                   <MorphingSquare className="size-4 mr-2" />
-                  刷新中...
+                  {tc('refreshing')}
                 </>
               ) : (
-                '重新加载'
+                tc('reload')
               )}
             </Button>
           </DialogFooter>
@@ -3822,9 +3826,9 @@ export default function AccountsPage() {
       >
         <ResponsiveDialogContent className="sm:max-w-[640px] max-h-[90vh] flex flex-col p-0" showHandle={false}>
           <ResponsiveDialogHeader className="shrink-0 px-4 pt-4 pb-2 border-b">
-            <ResponsiveDialogTitle>账号详细信息</ResponsiveDialogTitle>
+            <ResponsiveDialogTitle>{t('accountDetails')}</ResponsiveDialogTitle>
             <ResponsiveDialogDescription className="break-all">
-              {detailCodexAccount ? `账号ID: ${detailCodexAccount.account_id}` : ''}
+              {detailCodexAccount ? t('accountIdLabel', { id: detailCodexAccount.account_id }) : ''}
             </ResponsiveDialogDescription>
           </ResponsiveDialogHeader>
 
@@ -3832,49 +3836,49 @@ export default function AccountsPage() {
             {detailCodexAccount ? (
               <div className="space-y-6">
                 <div className="space-y-3">
-                  <h3 className="text-sm font-semibold text-muted-foreground">基本信息</h3>
+                  <h3 className="text-sm font-semibold text-muted-foreground">{t('basicInfo')}</h3>
                   <div className="grid grid-cols-2 gap-4">
                     <div className="space-y-1">
-                      <Label className="text-xs text-muted-foreground">账号名称</Label>
-                      <p className="text-sm break-all">{detailCodexAccount.account_name || '未命名'}</p>
+                      <Label className="text-xs text-muted-foreground">{t('accountNameLabel')}</Label>
+                      <p className="text-sm break-all">{detailCodexAccount.account_name || t('unnamed')}</p>
                     </div>
                     <div className="space-y-1">
-                      <Label className="text-xs text-muted-foreground">状态</Label>
+                      <Label className="text-xs text-muted-foreground">{t('statusField')}</Label>
                       <Badge variant={detailCodexAccount.status === 1 ? 'default' : 'secondary'}>
-                        {detailCodexAccount.status === 1 ? '启用' : '禁用'}
+                        {detailCodexAccount.status === 1 ? t('enabled') : t('disabled')}
                       </Badge>
                     </div>
                     <div className="space-y-1 col-span-2">
-                      <Label className="text-xs text-muted-foreground">邮箱</Label>
-                      <p className="text-sm break-all">{detailCodexAccount.email || '未提供邮箱'}</p>
+                      <Label className="text-xs text-muted-foreground">{t('emailField')}</Label>
+                      <p className="text-sm break-all">{detailCodexAccount.email || t('noEmail')}</p>
                     </div>
                     <div className="space-y-1 col-span-2">
                       <Label className="text-xs text-muted-foreground">OpenAI account_id</Label>
                       <p className="text-sm font-mono break-all">{detailCodexAccount.openai_account_id || '-'}</p>
                     </div>
                     <div className="space-y-1 col-span-2">
-                      <Label className="text-xs text-muted-foreground">订阅类型</Label>
+                      <Label className="text-xs text-muted-foreground">{t('subscriptionType')}</Label>
                       <Badge variant="secondary">{detailCodexAccount.chatgpt_plan_type || '-'}</Badge>
                     </div>
                   </div>
                 </div>
 
                 <div className="space-y-3">
-                  <h3 className="text-sm font-semibold text-muted-foreground">Token 信息</h3>
+                  <h3 className="text-sm font-semibold text-muted-foreground">{t('tokenInfo')}</h3>
                   <div className="grid grid-cols-2 gap-4">
                     <div className="space-y-1">
-                      <Label className="text-xs text-muted-foreground">最后刷新</Label>
+                      <Label className="text-xs text-muted-foreground">{t('lastRefresh')}</Label>
                       <p className="text-sm">
                         {detailCodexAccount.last_refresh_at
-                          ? new Date(detailCodexAccount.last_refresh_at).toLocaleString('zh-CN')
+                          ? new Date(detailCodexAccount.last_refresh_at).toLocaleString(locale)
                           : '-'}
                       </p>
                     </div>
                     <div className="space-y-1">
-                      <Label className="text-xs text-muted-foreground">过期时间</Label>
+                      <Label className="text-xs text-muted-foreground">{t('expiryTime')}</Label>
                       <p className="text-sm">
                         {detailCodexAccount.token_expires_at
-                          ? new Date(detailCodexAccount.token_expires_at).toLocaleString('zh-CN')
+                          ? new Date(detailCodexAccount.token_expires_at).toLocaleString(locale)
                           : '-'}
                       </p>
                     </div>
@@ -3882,37 +3886,37 @@ export default function AccountsPage() {
                 </div>
 
                 <div className="space-y-3">
-                  <h3 className="text-sm font-semibold text-muted-foreground">Token 消耗</h3>
+                  <h3 className="text-sm font-semibold text-muted-foreground">{t('tokenUsageInfo')}</h3>
                   <div className="grid grid-cols-2 gap-4">
                     <div className="space-y-1">
-                      <Label className="text-xs text-muted-foreground">输入Token</Label>
+                      <Label className="text-xs text-muted-foreground">{t('inputTokens')}</Label>
                       <p className="text-sm font-mono">
                         {typeof detailCodexAccount.consumed_input_tokens === 'number'
-                          ? detailCodexAccount.consumed_input_tokens.toLocaleString('zh-CN')
+                          ? detailCodexAccount.consumed_input_tokens.toLocaleString(locale)
                           : '-'}
                       </p>
                     </div>
                     <div className="space-y-1">
-                      <Label className="text-xs text-muted-foreground">输出Token</Label>
+                      <Label className="text-xs text-muted-foreground">{t('outputTokens')}</Label>
                       <p className="text-sm font-mono">
                         {typeof detailCodexAccount.consumed_output_tokens === 'number'
-                          ? detailCodexAccount.consumed_output_tokens.toLocaleString('zh-CN')
+                          ? detailCodexAccount.consumed_output_tokens.toLocaleString(locale)
                           : '-'}
                       </p>
                     </div>
                     <div className="space-y-1">
-                      <Label className="text-xs text-muted-foreground">缓存Token</Label>
+                      <Label className="text-xs text-muted-foreground">{t('cacheTokens')}</Label>
                       <p className="text-sm font-mono">
                         {typeof detailCodexAccount.consumed_cached_tokens === 'number'
-                          ? detailCodexAccount.consumed_cached_tokens.toLocaleString('zh-CN')
+                          ? detailCodexAccount.consumed_cached_tokens.toLocaleString(locale)
                           : '-'}
                       </p>
                     </div>
                     <div className="space-y-1">
-                      <Label className="text-xs text-muted-foreground">总Token</Label>
+                      <Label className="text-xs text-muted-foreground">{t('totalTokens')}</Label>
                       <p className="text-sm font-mono">
                         {typeof detailCodexAccount.consumed_total_tokens === 'number'
-                          ? detailCodexAccount.consumed_total_tokens.toLocaleString('zh-CN')
+                          ? detailCodexAccount.consumed_total_tokens.toLocaleString(locale)
                           : '-'}
                       </p>
                     </div>
@@ -3920,10 +3924,10 @@ export default function AccountsPage() {
                 </div>
 
                 <div className="space-y-3">
-                  <h3 className="text-sm font-semibold text-muted-foreground">额度信息</h3>
+                  <h3 className="text-sm font-semibold text-muted-foreground">{t('quotaInfo')}</h3>
                   <div className="grid grid-cols-2 gap-4">
                     <div className="space-y-1">
-                      <Label className="text-xs text-muted-foreground">剩余额度</Label>
+                      <Label className="text-xs text-muted-foreground">{t('remainingQuota')}</Label>
                       <p className="text-sm font-mono">
                         {detailCodexAccount.quota_remaining === null ||
                         detailCodexAccount.quota_remaining === undefined
@@ -3932,10 +3936,10 @@ export default function AccountsPage() {
                       </p>
                     </div>
                     <div className="space-y-1">
-                      <Label className="text-xs text-muted-foreground">更新时间</Label>
+                      <Label className="text-xs text-muted-foreground">{t('updateTime')}</Label>
                       <p className="text-sm">
                         {detailCodexAccount.quota_updated_at
-                          ? new Date(detailCodexAccount.quota_updated_at).toLocaleString('zh-CN')
+                          ? new Date(detailCodexAccount.quota_updated_at).toLocaleString(locale)
                           : '-'}
                       </p>
                     </div>
@@ -3943,21 +3947,21 @@ export default function AccountsPage() {
                 </div>
 
                 <div className="space-y-3">
-                  <h3 className="text-sm font-semibold text-muted-foreground">时间</h3>
+                  <h3 className="text-sm font-semibold text-muted-foreground">{t('timeInfo')}</h3>
                   <div className="grid grid-cols-2 gap-4">
                     <div className="space-y-1">
-                      <Label className="text-xs text-muted-foreground">创建时间</Label>
+                      <Label className="text-xs text-muted-foreground">{t('createTime')}</Label>
                       <p className="text-sm">
                         {detailCodexAccount.created_at
-                          ? new Date(detailCodexAccount.created_at).toLocaleString('zh-CN')
+                          ? new Date(detailCodexAccount.created_at).toLocaleString(locale)
                           : '-'}
                       </p>
                     </div>
                     <div className="space-y-1">
-                      <Label className="text-xs text-muted-foreground">更新时间</Label>
+                      <Label className="text-xs text-muted-foreground">{t('updateTime')}</Label>
                       <p className="text-sm">
                         {detailCodexAccount.updated_at
-                          ? new Date(detailCodexAccount.updated_at).toLocaleString('zh-CN')
+                          ? new Date(detailCodexAccount.updated_at).toLocaleString(locale)
                           : '-'}
                       </p>
                     </div>
@@ -3966,14 +3970,14 @@ export default function AccountsPage() {
               </div>
             ) : (
               <div className="text-center py-12 text-muted-foreground">
-                <p className="text-sm">暂无账号详情</p>
+                <p className="text-sm">{t('noAccountDetails')}</p>
               </div>
             )}
           </div>
 
           <ResponsiveDialogFooter className="shrink-0 px-4 pb-4 pt-2 border-t">
             <Button variant="outline" onClick={() => setIsCodexDetailDialogOpen(false)}>
-              关闭
+              {tc('close')}
             </Button>
           </ResponsiveDialogFooter>
         </ResponsiveDialogContent>
@@ -3983,34 +3987,34 @@ export default function AccountsPage() {
       <ResponsiveDialog open={isKiroDetailDialogOpen} onOpenChange={setIsKiroDetailDialogOpen} dismissible={false}>
         <ResponsiveDialogContent className="sm:max-w-[600px] max-h-[90vh] flex flex-col p-0" showHandle={false}>
           <ResponsiveDialogHeader className="shrink-0 px-4 pt-4 pb-2 border-b">
-            <ResponsiveDialogTitle>账号详细信息</ResponsiveDialogTitle>
+            <ResponsiveDialogTitle>{t('accountDetails')}</ResponsiveDialogTitle>
           </ResponsiveDialogHeader>
 
           <div className="flex-1 overflow-y-auto px-4 py-4">
             {isLoadingDetail ? (
               <div className="flex items-center justify-center py-12">
-                <MorphingSquare message="加载余额信息..." />
+                <MorphingSquare message={t('loadingBalance')} />
               </div>
             ) : detailBalance ? (
               <div className="space-y-6">
                 {/* 基本信息 */}
                 <div className="space-y-3">
-                  <h3 className="text-sm font-semibold text-muted-foreground">基本信息</h3>
+                  <h3 className="text-sm font-semibold text-muted-foreground">{t('basicInfo')}</h3>
                   <div className="grid grid-cols-2 gap-4">
                     <div className="space-y-1">
-                      <Label className="text-xs text-muted-foreground">账号ID</Label>
+                      <Label className="text-xs text-muted-foreground">{t('accountIdField')}</Label>
                       <p className="text-sm font-mono break-all">{detailBalance.account_id}</p>
                     </div>
                     <div className="space-y-1">
-                      <Label className="text-xs text-muted-foreground">邮箱</Label>
-                      <p className="text-sm break-all">{detailBalance.email || '未提供邮箱'}</p>
+                      <Label className="text-xs text-muted-foreground">{t('emailField')}</Label>
+                      <p className="text-sm break-all">{detailBalance.email || t('noEmail')}</p>
                     </div>
                     <div className="space-y-1">
-                      <Label className="text-xs text-muted-foreground">账号名称</Label>
+                      <Label className="text-xs text-muted-foreground">{t('accountNameLabel')}</Label>
                       <p className="text-sm">{detailBalance.account_name}</p>
                     </div>
                     <div className="space-y-1">
-                      <Label className="text-xs text-muted-foreground">订阅类型</Label>
+                      <Label className="text-xs text-muted-foreground">{t('subscriptionType')}</Label>
                       <Badge variant="secondary">{detailBalance.subscription}</Badge>
                     </div>
                   </div>
@@ -4018,40 +4022,40 @@ export default function AccountsPage() {
 
                 {/* 余额信息 */}
                 <div className="space-y-3">
-                  <h3 className="text-sm font-semibold text-muted-foreground">余额信息</h3>
+                  <h3 className="text-sm font-semibold text-muted-foreground">{t('balanceInfo')}</h3>
                   <div className="grid grid-cols-2 gap-4">
                     <div className="space-y-1">
-                      <Label className="text-xs text-muted-foreground">总可用余额</Label>
+                      <Label className="text-xs text-muted-foreground">{t('totalAvailableBalance')}</Label>
                       <p className="text-lg font-semibold text-green-600">
                         ${detailBalance.balance.available.toFixed(2)}
                       </p>
                     </div>
                     <div className="space-y-1">
-                      <Label className="text-xs text-muted-foreground">总额度</Label>
+                      <Label className="text-xs text-muted-foreground">{t('totalQuota')}</Label>
                       <p className="text-lg font-semibold">
                         ${detailBalance.balance.total_limit.toFixed(2)}
                       </p>
                     </div>
                     <div className="space-y-1">
-                      <Label className="text-xs text-muted-foreground">基础可用额度</Label>
+                      <Label className="text-xs text-muted-foreground">{t('baseAvailableQuota')}</Label>
                       <p className="text-sm font-mono">
                         ${detailBalance.balance.base_available.toFixed(2)}
                       </p>
                     </div>
                     <div className="space-y-1">
-                      <Label className="text-xs text-muted-foreground">Bonus 可用额度</Label>
+                      <Label className="text-xs text-muted-foreground">{t('bonusAvailableQuota')}</Label>
                       <p className="text-sm font-mono text-blue-600">
                         ${detailBalance.balance.bonus_available.toFixed(2)}
                       </p>
                     </div>
                     <div className="space-y-1">
-                      <Label className="text-xs text-muted-foreground">当前使用量</Label>
+                      <Label className="text-xs text-muted-foreground">{t('currentUsage')}</Label>
                       <p className="text-sm font-mono">
                         ${detailBalance.balance.current_usage.toFixed(2)}
                       </p>
                     </div>
                     <div className="space-y-1">
-                      <Label className="text-xs text-muted-foreground">重置日期</Label>
+                      <Label className="text-xs text-muted-foreground">{t('resetDate')}</Label>
                       <p className="text-sm">
                         {new Date(detailBalance.balance.reset_date).toLocaleDateString('zh-CN')}
                       </p>
@@ -4062,34 +4066,34 @@ export default function AccountsPage() {
                 {/* 免费试用信息 */}
                 {detailBalance.free_trial && (
                   <div className="space-y-3">
-                    <h3 className="text-sm font-semibold text-muted-foreground">免费试用信息</h3>
+                    <h3 className="text-sm font-semibold text-muted-foreground">{t('freeTrialInfo')}</h3>
                     <div className="grid grid-cols-2 gap-4">
                       <div className="space-y-1">
-                        <Label className="text-xs text-muted-foreground">试用状态</Label>
+                        <Label className="text-xs text-muted-foreground">{t('trialStatus')}</Label>
                         <Badge variant={detailBalance.free_trial.status ? 'default' : 'secondary'}>
-                          {detailBalance.free_trial.status ? '有效' : '已结束'}
+                          {detailBalance.free_trial.status ? t('active') : t('ended')}
                         </Badge>
                       </div>
                       <div className="space-y-1">
-                        <Label className="text-xs text-muted-foreground">可用额度</Label>
+                        <Label className="text-xs text-muted-foreground">{t('availableQuota')}</Label>
                         <p className="text-sm font-mono">
                           ${detailBalance.free_trial.available.toFixed(2)}
                         </p>
                       </div>
                       <div className="space-y-1">
-                        <Label className="text-xs text-muted-foreground">总限额</Label>
+                        <Label className="text-xs text-muted-foreground">{t('totalLimit')}</Label>
                         <p className="text-sm font-mono">
                           ${detailBalance.free_trial.limit.toFixed(2)}
                         </p>
                       </div>
                       <div className="space-y-1">
-                        <Label className="text-xs text-muted-foreground">已使用</Label>
+                        <Label className="text-xs text-muted-foreground">{t('used')}</Label>
                         <p className="text-sm font-mono">
                           ${detailBalance.free_trial.usage.toFixed(2)}
                         </p>
                       </div>
                       <div className="space-y-1">
-                        <Label className="text-xs text-muted-foreground">过期时间</Label>
+                        <Label className="text-xs text-muted-foreground">{t('expiryTime')}</Label>
                         <p className="text-sm">
                           {new Date(detailBalance.free_trial.expiry).toLocaleDateString('zh-CN')}
                         </p>
@@ -4101,7 +4105,7 @@ export default function AccountsPage() {
               </div>
             ) : (
               <div className="text-center py-12 text-muted-foreground">
-                <p className="text-sm">暂无余额信息</p>
+                <p className="text-sm">{t('noBalanceInfo')}</p>
               </div>
             )}
           </div>
@@ -4111,7 +4115,7 @@ export default function AccountsPage() {
               variant="outline"
               onClick={() => setIsKiroDetailDialogOpen(false)}
             >
-              关闭
+              {tc('close')}
             </Button>
           </ResponsiveDialogFooter>
         </ResponsiveDialogContent>
@@ -4128,9 +4132,9 @@ export default function AccountsPage() {
       >
         <ResponsiveDialogContent className="sm:max-w-[600px] max-h-[90vh] flex flex-col p-0" showHandle={false}>
           <ResponsiveDialogHeader className="shrink-0 px-4 pt-4 pb-2 border-b">
-            <ResponsiveDialogTitle>账号详细信息</ResponsiveDialogTitle>
+            <ResponsiveDialogTitle>{t('accountDetails')}</ResponsiveDialogTitle>
             <ResponsiveDialogDescription className="break-all">
-              {detailGeminiCliAccount ? `账号ID: ${detailGeminiCliAccount.account_id}` : ''}
+              {detailGeminiCliAccount ? t('accountIdLabel', { id: detailGeminiCliAccount.account_id }) : ''}
             </ResponsiveDialogDescription>
           </ResponsiveDialogHeader>
 
@@ -4138,65 +4142,65 @@ export default function AccountsPage() {
             {detailGeminiCliAccount ? (
               <div className="space-y-6">
                 <div className="space-y-3">
-                  <h3 className="text-sm font-semibold text-muted-foreground">基本信息</h3>
+                  <h3 className="text-sm font-semibold text-muted-foreground">{t('basicInfo')}</h3>
                   <div className="grid grid-cols-2 gap-4">
                     <div className="space-y-1">
-                      <Label className="text-xs text-muted-foreground">账号ID</Label>
+                      <Label className="text-xs text-muted-foreground">{t('accountIdField')}</Label>
                       <p className="text-sm font-mono break-all">{detailGeminiCliAccount.account_id}</p>
                     </div>
                     <div className="space-y-1">
-                      <Label className="text-xs text-muted-foreground">邮箱</Label>
+                      <Label className="text-xs text-muted-foreground">{t('emailField')}</Label>
                       <p className="text-sm break-all">{detailGeminiCliAccount.email || '-'}</p>
                     </div>
                     <div className="space-y-1">
-                      <Label className="text-xs text-muted-foreground">状态</Label>
+                      <Label className="text-xs text-muted-foreground">{t('statusField')}</Label>
                       <Badge variant={detailGeminiCliAccount.status === 1 ? 'default' : 'secondary'}>
-                        {detailGeminiCliAccount.status === 1 ? '启用' : '禁用'}
+                        {detailGeminiCliAccount.status === 1 ? t('enabled') : t('disabled')}
                       </Badge>
                     </div>
                     <div className="space-y-1 col-span-2">
-                      <Label className="text-xs text-muted-foreground">GCP 项目ID</Label>
+                      <Label className="text-xs text-muted-foreground">{t('gcpProjectId')}</Label>
                       <p className="text-sm font-mono break-all">
-                        {detailGeminiCliAccount.project_id || '未设置'}
+                        {detailGeminiCliAccount.project_id || t('notSet')}
                       </p>
                     </div>
                     <div className="space-y-1">
-                      <Label className="text-xs text-muted-foreground">共享账号</Label>
+                      <Label className="text-xs text-muted-foreground">{t('sharedAccount')}</Label>
                       <p className="text-sm">
-                        {detailGeminiCliAccount.is_shared ? '是' : '否'}
+                        {detailGeminiCliAccount.is_shared ? t('yes') : t('no')}
                       </p>
                     </div>
                     <div className="space-y-1">
-                      <Label className="text-xs text-muted-foreground">自动项目</Label>
+                      <Label className="text-xs text-muted-foreground">{t('autoProject')}</Label>
                       <p className="text-sm">
-                        {detailGeminiCliAccount.auto_project ? '是' : '否'}
+                        {detailGeminiCliAccount.auto_project ? t('yes') : t('no')}
                       </p>
                     </div>
                     <div className="space-y-1">
-                      <Label className="text-xs text-muted-foreground">已检查</Label>
+                      <Label className="text-xs text-muted-foreground">{t('checked')}</Label>
                       <p className="text-sm">
-                        {detailGeminiCliAccount.checked ? '是' : '否'}
+                        {detailGeminiCliAccount.checked ? t('yes') : t('no')}
                       </p>
                     </div>
                   </div>
                 </div>
 
                 <div className="space-y-3">
-                  <h3 className="text-sm font-semibold text-muted-foreground">Token 信息</h3>
+                  <h3 className="text-sm font-semibold text-muted-foreground">{t('tokenInfo')}</h3>
                   <div className="grid grid-cols-2 gap-4">
                     <div className="space-y-1">
-                      <Label className="text-xs text-muted-foreground">Token 过期时间</Label>
+                      <Label className="text-xs text-muted-foreground">{t('tokenExpiryTime')}</Label>
                       <p className="text-sm">
                         {detailGeminiCliAccount.token_expires_at
-                          ? new Date(detailGeminiCliAccount.token_expires_at).toLocaleString('zh-CN')
+                          ? new Date(detailGeminiCliAccount.token_expires_at).toLocaleString(locale)
                           : '-'}
                       </p>
                     </div>
                     <div className="space-y-1">
-                      <Label className="text-xs text-muted-foreground">最后刷新时间</Label>
+                      <Label className="text-xs text-muted-foreground">{t('lastRefreshTime')}</Label>
                       <p className="text-sm">
                         {detailGeminiCliAccount.last_refresh_at
-                          ? new Date(detailGeminiCliAccount.last_refresh_at).toLocaleString('zh-CN')
+                          ? new Date(detailGeminiCliAccount.last_refresh_at).toLocaleString(locale)
                           : '-'}
                       </p>
                     </div>
@@ -4204,29 +4208,29 @@ export default function AccountsPage() {
                 </div>
 
                 <div className="space-y-3">
-                  <h3 className="text-sm font-semibold text-muted-foreground">时间信息</h3>
+                  <h3 className="text-sm font-semibold text-muted-foreground">{t('timeInfo')}</h3>
                   <div className="grid grid-cols-2 gap-4">
                     <div className="space-y-1">
-                      <Label className="text-xs text-muted-foreground">创建时间</Label>
+                      <Label className="text-xs text-muted-foreground">{t('createTime')}</Label>
                       <p className="text-sm">
                         {detailGeminiCliAccount.created_at
-                          ? new Date(detailGeminiCliAccount.created_at).toLocaleString('zh-CN')
+                          ? new Date(detailGeminiCliAccount.created_at).toLocaleString(locale)
                           : '-'}
                       </p>
                     </div>
                     <div className="space-y-1">
-                      <Label className="text-xs text-muted-foreground">更新时间</Label>
+                      <Label className="text-xs text-muted-foreground">{t('updateTime')}</Label>
                       <p className="text-sm">
                         {detailGeminiCliAccount.updated_at
-                          ? new Date(detailGeminiCliAccount.updated_at).toLocaleString('zh-CN')
+                          ? new Date(detailGeminiCliAccount.updated_at).toLocaleString(locale)
                           : '-'}
                       </p>
                     </div>
                     <div className="space-y-1 col-span-2">
-                      <Label className="text-xs text-muted-foreground">最后使用时间</Label>
+                      <Label className="text-xs text-muted-foreground">{t('lastUsedTime')}</Label>
                       <p className="text-sm">
                         {detailGeminiCliAccount.last_used_at
-                          ? new Date(detailGeminiCliAccount.last_used_at).toLocaleString('zh-CN')
+                          ? new Date(detailGeminiCliAccount.last_used_at).toLocaleString(locale)
                           : '-'}
                       </p>
                     </div>
@@ -4235,14 +4239,14 @@ export default function AccountsPage() {
               </div>
             ) : (
               <div className="text-center py-12 text-muted-foreground">
-                <p className="text-sm">暂无账号详情</p>
+                <p className="text-sm">{t('noAccountDetails')}</p>
               </div>
             )}
           </div>
 
           <ResponsiveDialogFooter className="shrink-0 px-4 pb-4 pt-2 border-t">
             <Button variant="outline" onClick={() => setIsGeminiCliDetailDialogOpen(false)}>
-              关闭
+              {tc('close')}
             </Button>
           </ResponsiveDialogFooter>
         </ResponsiveDialogContent>
@@ -4272,7 +4276,7 @@ export default function AccountsPage() {
               }}
               disabled={isConfirmLoading}
             >
-              {confirmDialogConfig?.cancelText || '取消'}
+              {confirmDialogConfig?.cancelText || tc('cancel')}
             </Button>
             <Button
               variant={confirmDialogConfig?.variant === 'destructive' ? 'destructive' : 'default'}
@@ -4282,10 +4286,10 @@ export default function AccountsPage() {
               {isConfirmLoading ? (
                 <>
                   <MorphingSquare className="size-4 mr-2" />
-                  请稍等
+                  {tc('pleaseWait')}
                 </>
               ) : (
-                confirmDialogConfig?.confirmText || '确认'
+                confirmDialogConfig?.confirmText || tc('confirm')
               )}
             </Button>
           </DialogFooter>

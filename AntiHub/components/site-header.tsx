@@ -1,23 +1,25 @@
 'use client';
 
 import { usePathname } from "next/navigation"
-import { Button } from "@/components/ui/button"
+import { useTranslations } from "next-intl"
 import { Separator } from "@/components/ui/separator"
 import { SidebarTrigger } from "@/components/ui/sidebar"
 import { AnimatedThemeToggler } from "@/components/ui/animated-theme-toggler"
+import { LanguageSwitcher } from "@/components/language-switcher"
 
-// 页面标题映射
-const PAGE_TITLES: Record<string, string> = {
-  '/dashboard': '仪表板',
-  '/dashboard/accounts': '账号管理',
-  '/dashboard/analytics': '用量统计',
-  '/dashboard/settings': '设置',
-  '/dashboard/profile': '用户信息',
+const PAGE_TITLE_KEYS: Record<string, string> = {
+  '/dashboard': 'dashboard',
+  '/dashboard/accounts': 'accounts',
+  '/dashboard/analytics': 'analytics',
+  '/dashboard/settings': 'settings',
+  '/dashboard/profile': 'profile',
 }
 
 export function SiteHeader() {
   const pathname = usePathname()
-  const title = PAGE_TITLES[pathname] || '仪表板'
+  const t = useTranslations("nav")
+  const titleKey = PAGE_TITLE_KEYS[pathname] || 'dashboard'
+  const title = t(titleKey)
 
   return (
     <header className="flex h-(--header-height) shrink-0 items-center gap-2 border-b transition-[width,height] ease-linear group-has-data-[collapsible=icon]/sidebar-wrapper:h-(--header-height)">
@@ -29,6 +31,7 @@ export function SiteHeader() {
         />
         <h1 className="text-base font-medium">{title}</h1>
         <div className="ml-auto flex items-center gap-2">
+          <LanguageSwitcher />
           <AnimatedThemeToggler />
         </div>
       </div>
