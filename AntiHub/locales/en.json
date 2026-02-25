@@ -36,7 +36,10 @@
     "next": "Next",
     "quickStart": "Quick Start",
     "pleaseWait": "Please wait",
-    "reload": "Reload"
+    "reload": "Reload",
+    "continue": "Continue",
+    "back": "Back",
+    "copySuccess": "Copied successfully"
   },
   "nav": {
     "dashboard": "Dashboard",
@@ -700,7 +703,7 @@
     "type": "Type",
     "saving": "Saving {name}"
   },
-  "addAccountDrawer": {
+  "addAccount": {
     "addAccountWizard": "Add Account Wizard",
     "selectAccountType": "What type of account would you like to add?",
     "available": "Available",
